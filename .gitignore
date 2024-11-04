@@ -15,8 +15,8 @@
 ###< phpunit/phpunit ###
 
 ###> symfony/phpunit-bridge ###
-.phpunit.result.cache
-/phpunit.xml
+#.phpunit.result.cache
+#/phpunit.xml
 ###< symfony/phpunit-bridge ###
 
 ###> symfony/asset-mapper ###
@@ -172,7 +172,7 @@ fabric.properties
 /bin/*
 !bin/console
 !bin/symfony_requirements
-/vendor/
+#/vendor/
 
 # Assets and user uploads
 /web/bundles/
@@ -180,7 +180,7 @@ fabric.properties
 
 # PHPUnit
 /app/phpunit.xml
-/phpunit.xml
+#/phpunit.xml
 
 # Build data
 /build/
@@ -225,5 +225,5 @@ $RECYCLE.BIN/
 *.lnk
 
 # End of https://www.toptal.com/developers/gitignore/api/symfony,phpstorm,windows
-/.idea/.gitignore
-/.idea/vcs.xml
+
+/.idea/*
