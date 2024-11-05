@@ -40,6 +40,6 @@ class ParticipantController extends AbstractController
 
         // TODO : Définir la redirection !
         // S'il y a eu une erreur on redirige
-        return $this->redirectToRoute('app_login');
+        return $this->redirectToRoute('app_sorties');
     }
 }
