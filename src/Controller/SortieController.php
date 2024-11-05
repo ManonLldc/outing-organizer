@@ -4,6 +4,7 @@ namespace App\Controller;
 
 use App\Entity\Sortie;
 use App\Form\SortieType;
+use App\Repository\EtatRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
@@ -21,13 +22,19 @@ class SortieController extends AbstractController
     }
 
     #[Route('/sortie/creer', name: 'app_sortie_creer', methods: ['GET', 'POST'])]
-    public function creerSortie(Request $request, EntityManagerInterface $em): Response
+    public function creerSortie(Request $request, EntityManagerInterface $em, EtatRepository $etatRepository): Response
     {
         $sortie = new Sortie();
+        $sortie->setOrganisateur($this->getUser());
+
+        $etatParDefaut = $etatRepository->find(1);
+        if ($etatParDefaut) {
+            $sortie->setEtat($etatParDefaut);
+        }
         $sortieForm = $this->createForm(SortieType::class, $sortie);
         $sortieForm->handleRequest($request);
 
-        if ($sortieForm->isSubmitted()) {
+        if ($sortieForm->isSubmitted() && $sortieForm->isValid()) {
             $em->persist($sortie);
             $em->flush();
             $this->addFlash('success','sortie créée !');
@@ -40,4 +47,9 @@ class SortieController extends AbstractController
         ]);
 
     }
+
+
+
+
+
 }

@@ -2,13 +2,16 @@
 
 namespace App\Entity;
 
+use App\Validator\DateLimiteInscription;
 use App\Repository\SortieRepository;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
+use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Entity(repositoryClass: SortieRepository::class)]
+#[DateLimiteInscription]
 class Sortie
 {
     #[ORM\Id]
@@ -17,21 +20,31 @@ class Sortie
     private ?int $id = null;
 
     #[ORM\Column(length: 255)]
+    #[Assert\NotBlank(message: 'Veuillez renseigner un nom')]
     private ?string $nom = null;
 
     #[ORM\Column(type: Types::DATETIME_MUTABLE)]
+    #[Assert\NotBlank(message: 'Veuillez renseigner une date de début de la sortie')]
     private ?\DateTimeInterface $dateHeureDebut = null;
 
     #[ORM\Column]
+    #[Assert\NotBlank(message: 'Veuillez renseigner la durée de la sortie')]
+    #[Assert\Positive(message: 'la durée doit être supérieure à 0.')]
     private ?int $duree = null;
 
     #[ORM\Column(type: Types::DATETIME_MUTABLE)]
+    #[Assert\NotBlank(message: 'Veuillez renseigner une date limite d\'inscription')]
+
     private ?\DateTimeInterface $dateLimiteInscription = null;
 
+
     #[ORM\Column]
+    #[Assert\NotBlank(message: 'Veuillez renseigner le nombre de places pour cette sortie')]
+    #[Assert\Positive(message: 'le nombre de participants doit être supérieur à 0.')]
     private ?int $nbInscriptionMax = null;
 
     #[ORM\Column(type: Types::TEXT)]
+    #[Assert\NotBlank(message: 'Veuillez renseigner la description de cette sortie')]
     private ?string $infosSortie = null;
 
     /**
@@ -46,10 +59,12 @@ class Sortie
 
     #[ORM\ManyToOne(inversedBy: 'sorties')]
     #[ORM\JoinColumn(nullable: false)]
+    #[Assert\NotBlank(message: 'Veuillez renseigner le campus')]
     private ?Campus $campus = null;
 
     #[ORM\ManyToOne(inversedBy: 'sorties')]
     #[ORM\JoinColumn(nullable: false)]
+    #[Assert\NotBlank(message: 'Veuillez renseigner le lieu')]
     private ?Lieu $lieu = null;
 
     #[ORM\ManyToOne(inversedBy: 'sorties')]
