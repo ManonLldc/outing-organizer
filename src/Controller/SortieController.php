@@ -7,6 +7,9 @@ use App\Entity\Sortie;
 use App\Form\RechercheSortiesType;
 use App\Form\SortieRechercher;
 use App\Repository\SortieRepository;
+use App\Form\SortieType;
+use App\Repository\EtatRepository;
+use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -41,4 +44,36 @@ class SortieController extends AbstractController
             'rechercheForm' => $rechercheSortieForm,
         ]);
     }
+
+    #[Route('/sortie/creer', name: 'app_sortie_creer', methods: ['GET', 'POST'])]
+    public function creerSortie(Request $request, EntityManagerInterface $em, EtatRepository $etatRepository): Response
+    {
+        $sortie = new Sortie();
+        $sortie->setOrganisateur($this->getUser());
+
+        $etatParDefaut = $etatRepository->find(1);
+        if ($etatParDefaut) {
+            $sortie->setEtat($etatParDefaut);
+        }
+        $sortieForm = $this->createForm(SortieType::class, $sortie);
+        $sortieForm->handleRequest($request);
+
+        if ($sortieForm->isSubmitted() && $sortieForm->isValid()) {
+            $em->persist($sortie);
+            $em->flush();
+            $this->addFlash('success','sortie créée !');
+            return $this->redirectToRoute('app_sortie');
+
+        }
+
+        return $this->render('sortie/creer.html.twig', [
+            'sortieForm' => $sortieForm,
+        ]);
+
+    }
+
+
+
+
+
 }
