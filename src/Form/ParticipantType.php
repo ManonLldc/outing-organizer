@@ -21,8 +21,13 @@ class ParticipantType extends AbstractType
             ->add('mail', EmailType::class, [
                 'label' => 'Mail',
             ])
-            ->add('password', PasswordType::class, [
+//            ->add('password', PasswordType::class, [
+//                'label' => 'Mot de passe',
+//            ])
+            ->add('MotDePasseClair', PasswordType::class, [
                 'label' => 'Mot de passe',
+                'required' => false,
+                'mapped' => false,
             ])
             ->add('nom', TextType::class, [
                 'label' => 'Nom',
