@@ -5,9 +5,26 @@
 
 {% block body %}
     <h1>Rechercher les sorties</h1>
-{{ form_start(rechercheForm) }}
+
+    {{ form_start(rechercheForm) }}
     {{ form_widget(rechercheForm) }}
-    <button type="submit">Rechercher</button>
+        <button type="submit">Rechercher</button>
     {{ form_end(rechercheForm) }}
+
+
+
+    {% if sorties is defined %}
+        <h1>Les sorties :</h1>
+        {% for sortie in sorties %}
+            <p>Nom de la sortie : {{ sortie.nom | upper }}</p>
+            <p>Date de debut de la sortie : {{ sortie.dateHeureDebut |  date('d-m-Y') }}</p>
+            <p>Campus : {{ sortie.campus.nom }}</p>
+            <hr>
+        {% endfor %}
+
+    {% endif %}
+
+
+
 
 {% endblock %}

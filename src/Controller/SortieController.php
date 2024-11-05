@@ -5,6 +5,7 @@ namespace App\Controller;
 
 use App\Entity\Sortie;
 use App\Form\RechercheSortiesType;
+use App\Form\SortieRechercher;
 use App\Repository\SortieRepository;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
@@ -16,19 +17,28 @@ class SortieController extends AbstractController
     #[Route('/sorties', name: 'app_sorties')]
     public function index(Request $request, SortieRepository $sortieRepository): Response
     {
-        $sortie = new Sortie();
-        $rechercheForm = $this->createForm(RechercheSortiesType::class, $sortie);
-        $rechercheForm->handleRequest($request);
+        $sortiesRechercher = new SortieRechercher();
 
-        if($rechercheForm->isSubmitted() && $rechercheForm->isValid()){
-            $sortie = $sortieRepository->findAll();
+        $rechercheSortieForm = $this->createForm(RechercheSortiesType::class, $sortiesRechercher);
+        $rechercheSortieForm->handleRequest($request);
 
-            $this->redirect('sortie/index.html.twig');
+
+            dump($rechercheSortieForm->isSubmitted());
+        if($rechercheSortieForm->isSubmitted()){
+
+            $sorties = $sortieRepository->rechercherSortieParFiltre($sortiesRechercher);
+
+
+            return $this->render('sortie/index.html.twig',[
+                'rechercheForm' => $rechercheSortieForm,
+                'sorties' => $sorties,
+
+            ]);
         }
 
 
         return $this->render('sortie/index.html.twig',[
-            'rechercheForm' => $rechercheForm->createView(),
+            'rechercheForm' => $rechercheSortieForm,
         ]);
     }
 }
