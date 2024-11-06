@@ -1,0 +1,44 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}
+    {{ sortie.nom }} | {{ parent() }}
+{% endblock %}
+
+{% block body %}
+
+    <h2>{{ sortie.nom }}</h2>
+
+    <div>
+        <p>Date et heure de la sortie : {{ sortie.dateHeureDebut | date('Y-m-d H:i')}}</p>
+        <p>Date limite d'inscription : {{ sortie.dateLimiteInscription | date('Y-m-d H:i')}}</p>
+        <p>Nombre de places : {{ sortie.nbInscriptionMax}}</p>
+        <p>Durée : {{ sortie.duree}} minutes</p>
+        <p>Description et infos : {{ sortie.infosSortie}} </p>
+        <p>Campus : {{ sortie.campus.nom }}</p>
+        <p>Lieu: {{ sortie.lieu.nom }}</p>
+        <p>Rue: {{ sortie.lieu.rue }}</p>
+        <p>Latitude : {{ sortie.lieu.latitude }}</p>
+        <p>Longitude : {{ sortie.lieu.longitude }}</p>
+
+    </div>
+
+
+    <div>
+        <h3>Liste des participants inscrits : </h3>
+        <table>
+            {% for participant in participants %}
+            <thead>
+                <tr>
+                    <th>Pseudo</th>
+                    <th>Nom</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td></td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+{% endblock %}
