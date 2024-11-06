@@ -34,7 +34,7 @@ class SortieType extends AbstractType
                 'label' => 'Nombre de places : '
             ])
             ->add('duree', IntegerType::class,[
-                'label' =>'Durée (en heure) : ',
+                'label' =>'Durée (en minutes) : ',
             ])
             ->add('infosSortie', TextareaType::class,[
                 'label' => 'Description et infos : '
