@@ -89,4 +89,19 @@ class SortieController extends AbstractController
 
         }
 
+    #[Route('/sortie/{id}/inscription', name: 'app_sortie_inscription',requirements:['id'=>'\d+'], methods: ['GET','POST'])]
+    public function inscription(int $id, SortieRepository $sortieRepository): Response
+    {
+        $sortie=$sortieRepository->find($id);
+
+
+
+
+        return $this->render('sortie/details.html.twig', [
+            'sortie' => $sortie,
+        ]);
+
+
+    }
+
 }
