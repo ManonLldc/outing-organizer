@@ -44,4 +44,12 @@
         </table>
     </div>
 
+    <div>
+        {% if is_granted('ROLE_USER') %}
+        <a href="{{ path('app_sortie_inscription', {'id':sortie.id}) }}"
+           class="btn btn-secondary mt-2 mb-2"
+           title="Inscription">S'inscrire</a>
+        {% endif %}
+    </div>
+
 {% endblock %}
