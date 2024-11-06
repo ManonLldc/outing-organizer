@@ -9,6 +9,7 @@ use App\Form\SortieRechercher;
 use App\Repository\SortieRepository;
 use App\Form\SortieType;
 use App\Repository\EtatRepository;
+use App\Service\SortieService;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -19,6 +20,15 @@ use Symfony\Component\Security\Core\User\UserInterface;
 
 class SortieController extends AbstractController
 {
+
+    //injection de dépendance
+    private SortieService $sortieService;
+
+    public function __construct(SortieService $sortieService)
+    {
+        $this->sortieService = $sortieService;
+    }
+
     #[Route('/sorties', name: 'app_sorties')]
     public function index(Request $request, SortieRepository $sortieRepository, UserInterface $user): Response
     {
@@ -133,4 +143,29 @@ class SortieController extends AbstractController
         // S'il y a un problème, on redirige vers la page de détails
         return $this->redirectToRoute('app_sortie_detail');
     }
+
+    #[Route('/sortie/{id}/inscription', name: 'app_sortie_inscription',requirements:['id'=>'\d+'], methods: ['GET','POST'])]
+    public function inscription(int $id, SortieRepository $sortieRepository,EntityManagerInterface $em): Response
+    {
+        $sortie=$sortieRepository->find($id);
+
+        if(!$sortie){
+            throw $this->createNotFoundException('La sortie n\'existe pas');
+        }
+
+        //récuperation de l'utilisateur
+        $participantInscrit=$this->getUser();
+
+        //appel du service
+        $inscriptionReussie = $this->sortieService->inscrireParticipant($sortie,$participantInscrit,$em,$sortieRepository);
+
+        if (!$inscriptionReussie) {
+            $this->addFlash('error', 'Impossible de vous inscrire à cette sortie.');
+            return $this->redirectToRoute('app_sortie_detail', ['id' => $id]);
+        }
+
+        $this->addFlash('success', 'Vous êtes bien inscrit à la sortie !');
+        return $this->redirectToRoute('app_sortie_detail', ['id' => $id]);
+    }
+
 }
