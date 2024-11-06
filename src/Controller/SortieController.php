@@ -2,7 +2,11 @@
 
 namespace App\Controller;
 
+
 use App\Entity\Sortie;
+use App\Form\RechercheSortiesType;
+use App\Form\SortieRechercher;
+use App\Repository\SortieRepository;
 use App\Form\SortieType;
 use App\Repository\EtatRepository;
 use Doctrine\ORM\EntityManagerInterface;
@@ -13,11 +17,32 @@ use Symfony\Component\Routing\Attribute\Route;
 
 class SortieController extends AbstractController
 {
-    #[Route('/sortie', name: 'app_sortie')]
-    public function index(): Response
+    #[Route('/sorties', name: 'app_sorties')]
+    public function index(Request $request, SortieRepository $sortieRepository): Response
     {
-        return $this->render('sortie/index.html.twig', [
-            'controller_name' => 'SortieController',
+        $sortiesRechercher = new SortieRechercher();
+
+        $rechercheSortieForm = $this->createForm(RechercheSortiesType::class, $sortiesRechercher);
+        $rechercheSortieForm->handleRequest($request);
+
+
+        dump($rechercheSortieForm->isSubmitted());
+        if($rechercheSortieForm->isSubmitted()){
+
+//              Les filtres ne sont pas encore codés
+//            $sorties = $sortieRepository->rechercherSortieParFiltre($sortiesRechercher);
+                $sorties = $sortieRepository->findAll();
+
+            return $this->render('sortie/index.html.twig',[
+                'rechercheForm' => $rechercheSortieForm,
+                'sorties' => $sorties,
+
+            ]);
+        }
+
+
+        return $this->render('sortie/index.html.twig',[
+            'rechercheForm' => $rechercheSortieForm,
         ]);
     }
 
