@@ -15,29 +15,29 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Security\Core\User\UserInterface;
 
 class SortieController extends AbstractController
 {
     #[Route('/sorties', name: 'app_sorties')]
-    public function index(Request $request, SortieRepository $sortieRepository): Response
+    public function index(Request $request, SortieRepository $sortieRepository, UserInterface $user): Response
     {
+
         $sortiesRechercher = new SortieRechercher();
 
         $rechercheSortieForm = $this->createForm(RechercheSortiesType::class, $sortiesRechercher);
         $rechercheSortieForm->handleRequest($request);
 
 
-        dump($rechercheSortieForm->isSubmitted());
         if($rechercheSortieForm->isSubmitted()){
 
-//              Les filtres ne sont pas encore codés
-//            $sorties = $sortieRepository->rechercherSortieParFiltre($sortiesRechercher);
-                $sorties = $sortieRepository->findAll();
+            $sorties = $sortieRepository->rechercherSortieParFiltre($sortiesRechercher, $this->getUser());
+
+
 
             return $this->render('sortie/index.html.twig',[
                 'rechercheForm' => $rechercheSortieForm,
                 'sorties' => $sorties,
-
             ]);
         }
 

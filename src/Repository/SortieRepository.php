@@ -2,12 +2,14 @@
 
 namespace App\Repository;
 
+use App\Entity\Participant;
 use App\Entity\Sortie;
+use App\Form\SortieRechercher;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
-use Doctrine\ORM\QueryBuilder;
+
 use Doctrine\Persistence\ManagerRegistry;
 use http\Client\Curl\User;
-use function PHPUnit\Framework\isEmpty;
+
 
 /**
  * @extends ServiceEntityRepository<Sortie>
@@ -22,53 +24,67 @@ class SortieRepository extends ServiceEntityRepository
 
     //    /**
     //     * @return Sortie[] Returns an array of Sortie objects
+//https://symfony.com/doc/current/doctrine.html
 
-        public function rechercherSortieParFiltre($value): array
+        public function rechercherSortieParFiltre(SortieRechercher $value, Participant $user): array
         {
-            $queryBuilder = $this->createQueryBuilder('sortie');
+            $queryBuilder = $this->createQueryBuilder('sortie')
+                ->leftJoin('sortie.campus','campus');
+
+
+
+
+            if ($value->getCampus()){
+                $queryBuilder
+                    ->andWhere('campus.nom LIKE :campus')
+                    ->setParameter('campus', $value->getCampus()->getNom());
+            }
+
+
             if ($value->getNom()) {
-                $queryBuilder = $this->createQueryBuilder('sortie')
-                    ->andWhere('sortie.nom LIKE :value')
-                    ->setParameter('value', '%'.$value->getNom().'%');
+                $queryBuilder
+                    ->andWhere('sortie.nom LIKE :nom')
+                    ->setParameter('nom', '%' . $value->getNom() . '%');
+
             }
-            if ($value->getDateHeureDebut()) {
-                $queryBuilder = $this->createQueryBuilder('sortie')
-                    ->andWhere('sortie.dateHeureDebut >= :value')
-                    ->setParameter('value', $value->getDateDebutRecherche());
+            if ($value->getDateDebutRecherche()) {
+                $queryBuilder
+                    ->andWhere('sortie.dateHeureDebut >= :dateDebut')
+                    ->setParameter('dateDebut', $value->getDateDebutRecherche());
+
             }
-//            if (!empty($value->dateHeureFin)) {
-//                $queryBuilder
-//                    ->andWhere('sortie.dateHeureDebut <= :value')
-//                    ->setParameter('value', $value->getDateFinRecherche());
-//            }
-//            if($value->organisateur()){
-//                $queryBuilder = $this->createQueryBuilder('sortie')
-//                    ->andWhere('sortie.organisateur.id = :value')
-//                    ->setParameter('value', $this->getParticipant()->getId());
-//            }
-//            if ($value->participant){
-//                $queryBuilder = $this->createQueryBuilder('sortie')
-//                    ->andWhere('sortie.participant = :value')
-//                    ->setParameter('value', $value->participant);
-//            }
+            if ($value->getDateFinRecherche()) {
+                $queryBuilder
+                    ->andWhere('sortie.dateHeureDebut <= :dateFin')
+                    ->setParameter('dateFin', $value->getDateFinRecherche());
+            }
+            if($value->getOrganisateur()){
+                 $queryBuilder
+                    ->andWhere('sortie.organisateur = :organisateur')
+                    ->setParameter('organisateur', $user->getId());
+            }
+            if($value->getInscrit()){
+                $queryBuilder
+                    ->andWhere(':inscrit MEMBER OF sortie.participants')
+                    ->setParameter('inscrit', $user->getId());
+            }
+            if($value->getNonInscrit()){
+                $queryBuilder
+                    ->andWhere(':inscrit NOT MEMBER OF sortie.participants')
+                    ->setParameter('inscrit', $user->getId());
+            }
+            if ($value->getPassees()){
+                $queryBuilder
+                    ->andWhere('sortie.passees = :passees')
+                    ->setParameter('passees', true);
+            }
+
+
+            $queryBuilder->orderBy('sortie.dateHeureDebut', 'DESC');
 
             $query = $queryBuilder->getQuery();
-            return $query->getResult();
+            return $query->execute();
 
         }
 
-//        public function rechercherSortieParFiltre($sortieRechercher): void
-//        {
-//
-//            if(isEmpty($sortieRechercher->getNom())) {
-//
-//                $dql = 'select sortie where nom like :nom';
-//                $query = $this->getEntityManager()->createQuery($dql);
-//                $query->setParameter('nom', '%'.$sortieRechercher->getNom().'%');
-//
-//            }
-//            echo $query->getResult();
-//
-//
-//        }
 }
