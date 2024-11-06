@@ -4,10 +4,10 @@ namespace App\Repository;
 
 use App\Entity\Sortie;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
-use Doctrine\ORM\QueryBuilder;
+
 use Doctrine\Persistence\ManagerRegistry;
-use http\Client\Curl\User;
-use function PHPUnit\Framework\isEmpty;
+
+
 
 /**
  * @extends ServiceEntityRepository<Sortie>
@@ -22,25 +22,37 @@ class SortieRepository extends ServiceEntityRepository
 
     //    /**
     //     * @return Sortie[] Returns an array of Sortie objects
+//https://symfony.com/doc/current/doctrine.html
 
         public function rechercherSortieParFiltre($value): array
         {
-            $queryBuilder = $this->createQueryBuilder('sortie');
+            $queryBuilder = $this->createQueryBuilder('sortie')
+                ->leftJoin('sortie.campus','campus')
+                ->leftJoin('sortie.organisateur','organisateur')
+                ->leftJoin('sortie.participants','participants');
+
+
+//            if ($value->getCampus()){
+//                $queryBuilder
+//                    ->andWhere('campus.nom LIKE :value')
+//                    ->setParameter('value', $value->getCampus());
+//            }
             if ($value->getNom()) {
-                $queryBuilder = $this->createQueryBuilder('sortie')
+                $queryBuilder
                     ->andWhere('sortie.nom LIKE :value')
-                    ->setParameter('value', '%'.$value->getNom().'%');
+                    ->setParameter('value', '%' . $value->getNom() . '%');
             }
-            if ($value->getDateHeureDebut()) {
-                $queryBuilder = $this->createQueryBuilder('sortie')
+            if ($value->getDateDebutRecherche()) {
+                $queryBuilder
                     ->andWhere('sortie.dateHeureDebut >= :value')
                     ->setParameter('value', $value->getDateDebutRecherche());
+
             }
-//            if (!empty($value->dateHeureFin)) {
-//                $queryBuilder
-//                    ->andWhere('sortie.dateHeureDebut <= :value')
-//                    ->setParameter('value', $value->getDateFinRecherche());
-//            }
+            if ($value->getDateFinRecherche()) {
+                $queryBuilder
+                    ->andWhere('sortie.dateHeureDebut <= :value')
+                    ->setParameter('value', $value->getDateFinRecherche());
+            }
 //            if($value->organisateur()){
 //                $queryBuilder = $this->createQueryBuilder('sortie')
 //                    ->andWhere('sortie.organisateur.id = :value')
@@ -53,7 +65,7 @@ class SortieRepository extends ServiceEntityRepository
 //            }
 
             $query = $queryBuilder->getQuery();
-            return $query->getResult();
+            return $query->execute();
 
         }
 
