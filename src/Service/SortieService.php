@@ -20,14 +20,14 @@ class SortieService
         }
 
         //sortie complete
-        if ($sortie->getParticipants()->count() >= $sortie->getNbInscriptionMax()) {
+           if ($sortie->getParticipants()->count() >= $sortie->getNbInscriptionMax()) {
             return false;
-        }
+          }
 
         //inscription passée
-        if (new \DateTime() > $sortie->getDateLimiteInscription()) {
-            return false;
-        }
+           if (new \DateTime() > $sortie->getDateLimiteInscription()) {
+             return false;
+         }
 
         $sortie->addParticipant($participant);
 
