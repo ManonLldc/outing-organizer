@@ -9,7 +9,6 @@ use App\Form\SortieRechercher;
 use App\Repository\SortieRepository;
 use App\Form\SortieType;
 use App\Repository\EtatRepository;
-use App\Repository\SortieRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;

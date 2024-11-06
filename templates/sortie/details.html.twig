@@ -26,8 +26,7 @@
     <div>
         <h3>Liste des participants inscrits : </h3>
         <table>
-            {{ dump(sortie.participants) }}
-            {% for participant in sortie.participants %}
+
             <thead>
                 <tr>
                     <th>Pseudo</th>
@@ -35,7 +34,9 @@
                 </tr>
             </thead>
             <tbody>
+            {% for participant in sortie.participants %}
                 <tr>
+                    <td>{{ participant.pseudo }}</td>
                     <td>{{ participant.nom }}</td>
                 </tr>
             </tbody>
