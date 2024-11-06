@@ -26,19 +26,24 @@ class SortieType extends AbstractType
             ->add('dateHeureDebut', null, [
                 'label' => 'Date et heure de la sortie : ',
                 'widget' => 'single_text',
+                'required' => false,
             ])
             ->add('dateLimiteInscription', null, [
                 'label' => 'Date limite d\'inscription : ',
                 'widget' => 'single_text',
+                'required' => false,
             ])
             ->add('nbInscriptionMax', TextType::class, [
                 'label' => 'Nombre de places : ',
+                'required' => false,
             ])
             ->add('duree', IntegerType::class, [
                 'label' => 'Durée (en minutes) : ',
+                'required' => false,
             ])
             ->add('infosSortie', TextareaType::class, [
                 'label' => 'Description et infos : ',
+                'required' => false,
             ])
             ->add('campus', EntityType::class, [
                 'class' => Campus::class,
@@ -49,9 +54,7 @@ class SortieType extends AbstractType
                 'class' => Lieu::class,
                 'choice_label' => 'nom',
                 'label' => 'Lieu : ',
-            ])
-            ->add('nbInscriptionMax', TextType::class, [
-                'label' => 'Nombre de places : ',
+                'empty_data' => new Lieu(),
             ])
             ->add('boutonEnregistrer', SubmitType::class, [
                 'label' => 'Enregistrer le brouillon',

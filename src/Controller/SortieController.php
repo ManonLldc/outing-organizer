@@ -51,29 +51,28 @@ class SortieController extends AbstractController
     public function creerSortie(Request $request, EntityManagerInterface $em, EtatRepository $etatRepository): Response
     {
         $sortie = new Sortie();
-        $sortie->setOrganisateur($this->getUser());
 
-//        $etatParDefaut = $etatRepository->find(1);
-//        if ($etatParDefaut) {
-//            $sortie->setEtat($etatParDefaut);
-//        }
+        // Ajout des valeurs par défaut
+        $sortie->setOrganisateur($this->getUser());
+        $sortie->setCampus($this->getUser()->getCampus());
 
         $sortieForm = $this->createForm(SortieType::class, $sortie);
         $sortieForm->handleRequest($request);
 
         if ($sortieForm->isSubmitted() && $sortieForm->isValid()) {
 
-            if ($sortieForm->get('boutonEnregistrer')) {
+            if ($sortieForm->get('boutonEnregistrer')->isClicked()) {
                 dump('Bouton Enregistrer cliqué !');
-                $sortie->setEtat($etatRepository->findOneBy(['libelle' => 'créée']));
+                $sortie->setEtat($etatRepository->findOneBy(['libelle' => 'En création']));
 
-            } elseif ($sortieForm->get('boutonPublier')) {
+            } elseif ($sortieForm->get('boutonPublier')->isClicked()) {
                 dump('Bouton Publier cliqué !');
-                $sortie->setEtat($etatRepository->findOneBy(['libelle' => 'ouverte']));
+                $sortie->setEtat($etatRepository->findOneBy(['libelle' => 'Ouvert']));
 
             }
 
-            dd($sortie);
+            dump($sortieForm);
+            dump($sortie);
 
             $em->persist($sortie);
             $em->flush();

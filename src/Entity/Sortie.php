@@ -33,27 +33,27 @@ class Sortie
     #[Assert\NotBlank(message: 'Veuillez renseigner un nom', groups: ['enregistrement', 'publication'])]
     private ?string $nom = null;
 
-    #[ORM\Column(type: Types::DATETIME_MUTABLE)]
+    #[ORM\Column(type: Types::DATETIME_MUTABLE, nullable: true)]
     #[Assert\NotBlank(message: 'Veuillez renseigner une date de début de la sortie', groups: ['publication'])]
     private ?\DateTimeInterface $dateHeureDebut = null;
 
-    #[ORM\Column]
+    #[ORM\Column(nullable: true)]
     #[Assert\NotBlank(message: 'Veuillez renseigner la durée de la sortie', groups: ['publication'])]
     #[Assert\Positive(message: 'la durée doit être supérieure à 0.', groups: ['publication'])]
     private ?int $duree = null;
 
-    #[ORM\Column(type: Types::DATETIME_MUTABLE)]
+    #[ORM\Column(type: Types::DATETIME_MUTABLE, nullable: true)]
     #[Assert\NotBlank(message: 'Veuillez renseigner une date limite d\'inscription', groups: ['publication'])]
 
     private ?\DateTimeInterface $dateLimiteInscription = null;
 
 
-    #[ORM\Column]
+    #[ORM\Column(nullable: true)]
     #[Assert\NotBlank(message: 'Veuillez renseigner le nombre de places pour cette sortie', groups: ['publication'])]
     #[Assert\Positive(message: 'le nombre de participants doit être supérieur à 0.', groups: ['publication'])]
     private ?int $nbInscriptionMax = null;
 
-    #[ORM\Column(type: Types::TEXT)]
+    #[ORM\Column(type: Types::TEXT, nullable: true)]
     #[Assert\NotBlank(message: 'Veuillez renseigner la description de cette sortie', groups: ['publication'])]
     private ?string $infosSortie = null;
 
@@ -68,12 +68,12 @@ class Sortie
     private ?Participant $organisateur = null;
 
     #[ORM\ManyToOne(inversedBy: 'sorties')]
-    #[ORM\JoinColumn(nullable: false)]
+//    #[ORM\JoinColumn(nullable: false)]
     #[Assert\NotBlank(message: 'Veuillez renseigner le campus', groups: ['publication'])]
     private ?Campus $campus = null;
 
     #[ORM\ManyToOne(inversedBy: 'sorties')]
-    #[ORM\JoinColumn(nullable: false)]
+//    #[ORM\JoinColumn(nullable: false)]
     #[Assert\NotBlank(message: 'Veuillez renseigner le lieu', groups: ['publication'])]
     private ?Lieu $lieu = null;
 
@@ -108,7 +108,7 @@ class Sortie
         return $this->dateHeureDebut;
     }
 
-    public function setDateHeureDebut(\DateTimeInterface $dateHeureDebut): static
+    public function setDateHeureDebut(?\DateTimeInterface $dateHeureDebut): static
     {
         $this->dateHeureDebut = $dateHeureDebut;
 
@@ -132,7 +132,7 @@ class Sortie
         return $this->dateLimiteInscription;
     }
 
-    public function setDateLimiteInscription(\DateTimeInterface $dateLimiteInscription): static
+    public function setDateLimiteInscription(?\DateTimeInterface $dateLimiteInscription): static
     {
         $this->dateLimiteInscription = $dateLimiteInscription;
 
