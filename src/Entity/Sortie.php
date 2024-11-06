@@ -10,6 +10,16 @@ use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Validator\Constraints as Assert;
 
+/*
+ * Note pour les contraintes de validation :
+ * Si le bouton "Enregistrer le brouillon est cliqué, on ne vérifie que la présence d'un nom
+ * Si le bouton "Publier la sortie" est cliqué, on vérifie tous les champs
+ *
+ * Comment ça marche :
+ * - On a défini un "validation_group" pour chaque bouton dans la classe "SortieType"
+ * - Sur chaque contrainte, on définit à quel groupe elle est associée avec le paramètre "groups"
+ */
+
 #[ORM\Entity(repositoryClass: SortieRepository::class)]
 #[DateLimiteInscription]
 class Sortie
@@ -20,31 +30,31 @@ class Sortie
     private ?int $id = null;
 
     #[ORM\Column(length: 255)]
-    #[Assert\NotBlank(message: 'Veuillez renseigner un nom')]
+    #[Assert\NotBlank(message: 'Veuillez renseigner un nom', groups: ['enregistrement', 'publication'])]
     private ?string $nom = null;
 
     #[ORM\Column(type: Types::DATETIME_MUTABLE)]
-    #[Assert\NotBlank(message: 'Veuillez renseigner une date de début de la sortie')]
+    #[Assert\NotBlank(message: 'Veuillez renseigner une date de début de la sortie', groups: ['publication'])]
     private ?\DateTimeInterface $dateHeureDebut = null;
 
     #[ORM\Column]
-    #[Assert\NotBlank(message: 'Veuillez renseigner la durée de la sortie')]
-    #[Assert\Positive(message: 'la durée doit être supérieure à 0.')]
+    #[Assert\NotBlank(message: 'Veuillez renseigner la durée de la sortie', groups: ['publication'])]
+    #[Assert\Positive(message: 'la durée doit être supérieure à 0.', groups: ['publication'])]
     private ?int $duree = null;
 
     #[ORM\Column(type: Types::DATETIME_MUTABLE)]
-    #[Assert\NotBlank(message: 'Veuillez renseigner une date limite d\'inscription')]
+    #[Assert\NotBlank(message: 'Veuillez renseigner une date limite d\'inscription', groups: ['publication'])]
 
     private ?\DateTimeInterface $dateLimiteInscription = null;
 
 
     #[ORM\Column]
-    #[Assert\NotBlank(message: 'Veuillez renseigner le nombre de places pour cette sortie')]
-    #[Assert\Positive(message: 'le nombre de participants doit être supérieur à 0.')]
+    #[Assert\NotBlank(message: 'Veuillez renseigner le nombre de places pour cette sortie', groups: ['publication'])]
+    #[Assert\Positive(message: 'le nombre de participants doit être supérieur à 0.', groups: ['publication'])]
     private ?int $nbInscriptionMax = null;
 
     #[ORM\Column(type: Types::TEXT)]
-    #[Assert\NotBlank(message: 'Veuillez renseigner la description de cette sortie')]
+    #[Assert\NotBlank(message: 'Veuillez renseigner la description de cette sortie', groups: ['publication'])]
     private ?string $infosSortie = null;
 
     /**
@@ -59,12 +69,12 @@ class Sortie
 
     #[ORM\ManyToOne(inversedBy: 'sorties')]
     #[ORM\JoinColumn(nullable: false)]
-    #[Assert\NotBlank(message: 'Veuillez renseigner le campus')]
+    #[Assert\NotBlank(message: 'Veuillez renseigner le campus', groups: ['publication'])]
     private ?Campus $campus = null;
 
     #[ORM\ManyToOne(inversedBy: 'sorties')]
     #[ORM\JoinColumn(nullable: false)]
-    #[Assert\NotBlank(message: 'Veuillez renseigner le lieu')]
+    #[Assert\NotBlank(message: 'Veuillez renseigner le lieu', groups: ['publication'])]
     private ?Lieu $lieu = null;
 
     #[ORM\ManyToOne(inversedBy: 'sorties')]

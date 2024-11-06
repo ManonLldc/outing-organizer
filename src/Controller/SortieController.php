@@ -53,18 +53,32 @@ class SortieController extends AbstractController
         $sortie = new Sortie();
         $sortie->setOrganisateur($this->getUser());
 
-        $etatParDefaut = $etatRepository->find(1);
-        if ($etatParDefaut) {
-            $sortie->setEtat($etatParDefaut);
-        }
+//        $etatParDefaut = $etatRepository->find(1);
+//        if ($etatParDefaut) {
+//            $sortie->setEtat($etatParDefaut);
+//        }
+
         $sortieForm = $this->createForm(SortieType::class, $sortie);
         $sortieForm->handleRequest($request);
 
         if ($sortieForm->isSubmitted() && $sortieForm->isValid()) {
+
+            if ($sortieForm->get('boutonEnregistrer')) {
+                dump('Bouton Enregistrer cliqué !');
+                $sortie->setEtat($etatRepository->findOneBy(['libelle' => 'créée']));
+
+            } elseif ($sortieForm->get('boutonPublier')) {
+                dump('Bouton Publier cliqué !');
+                $sortie->setEtat($etatRepository->findOneBy(['libelle' => 'ouverte']));
+
+            }
+
+            dd($sortie);
+
             $em->persist($sortie);
             $em->flush();
             $this->addFlash('success','sortie créée !');
-            return $this->redirectToRoute('app_sortie');
+            return $this->redirectToRoute('app_sorties');
 
         }
 
@@ -89,4 +103,35 @@ class SortieController extends AbstractController
 
         }
 
+    #[Route('sortie/modifier/{id}', name: 'app_sortie_modifier', requirements: ['id'=>'\d+'], methods: ['GET', 'POST'])]
+    public function modifierSortie(int $id, SortieRepository $sortieRepository, Request $requeteHTTP): Response
+    {
+        // Si l'id est positif, on recherche la sortie en BDD
+        if($id > 0) {
+            $sortie=$sortieRepository->find($id);
+
+            // Si la sortie a été trouvée et que l'utilisateur·ice courant·e est l'organisateur·ice
+            if($sortie && $sortie->getOrganisateur()->getId() === $this->getUser()->getId()){
+
+                // On génère le formulaire pré-rempli avec les données de la sortie
+                $formSortie = $this->createForm(SortieType::class, $sortie);
+
+                // On récupère les infos de la requête et on mappe dans '$utilisateur'
+                $formSortie->handleRequest($requeteHTTP);
+
+                // Si le formulaire est soumit
+                if ($formSortie->isSubmitted() && $formSortie->isValid()) {
+                    // TODO : Traitements à faire
+                }
+
+                // Si le formulaire n'a pas été soumis, ou qu'il y a des erreurs, on retourne le formulaire à la vue
+                return $this->render('sortie/modifier.html.twig', [
+                    'formSortie' => $formSortie,
+                ]);
+            }
+        }
+
+        // S'il y a un problème, on redirige vers la page de détails
+        return $this->redirectToRoute('app_sortie_detail');
+    }
 }

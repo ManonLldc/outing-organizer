@@ -8,6 +8,7 @@ use App\Entity\Sortie;
 use Symfony\Bridge\Doctrine\Form\Type\EntityType;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\IntegerType;
+use Symfony\Component\Form\Extension\Core\Type\ResetType;
 use Symfony\Component\Form\Extension\Core\Type\SubmitType;
 use Symfony\Component\Form\Extension\Core\Type\TextareaType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
@@ -19,8 +20,8 @@ class SortieType extends AbstractType
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         $builder
-            ->add('nom', TextType::class,[
-                'label' => 'Nom de la sortie : '
+            ->add('nom', TextType::class, [
+                'label' => 'Nom de la sortie : ',
             ])
             ->add('dateHeureDebut', null, [
                 'label' => 'Date et heure de la sortie : ',
@@ -30,38 +31,39 @@ class SortieType extends AbstractType
                 'label' => 'Date limite d\'inscription : ',
                 'widget' => 'single_text',
             ])
-            ->add('nbInscriptionMax', TextType::class,[
-                'label' => 'Nombre de places : '
+            ->add('nbInscriptionMax', TextType::class, [
+                'label' => 'Nombre de places : ',
             ])
-            ->add('duree', IntegerType::class,[
-                'label' =>'Durée (en minutes) : ',
+            ->add('duree', IntegerType::class, [
+                'label' => 'Durée (en minutes) : ',
             ])
-            ->add('infosSortie', TextareaType::class,[
-                'label' => 'Description et infos : '
+            ->add('infosSortie', TextareaType::class, [
+                'label' => 'Description et infos : ',
             ])
-
             ->add('campus', EntityType::class, [
                 'class' => Campus::class,
                 'choice_label' => 'nom',
-                'label' =>'Campus : ',
-            ]);
-            $builder->add('lieu', EntityType::class, [
+                'label' => 'Campus : ',
+            ])
+            ->add('lieu', EntityType::class, [
                 'class' => Lieu::class,
                 'choice_label' => 'nom',
-                'label' =>'Lieu : ',
+                'label' => 'Lieu : ',
             ])
-
-            ->add('nbInscriptionMax', TextType::class,[
-                'label' => 'Nombre de places : '
+            ->add('nbInscriptionMax', TextType::class, [
+                'label' => 'Nombre de places : ',
+            ])
+            ->add('boutonEnregistrer', SubmitType::class, [
+                'label' => 'Enregistrer le brouillon',
+                'validation_groups' => 'enregistrement',
+            ])
+            ->add('boutonPublier', SubmitType::class, [
+                'label' => 'Publier la sortie',
+                'validation_groups' => 'publication',
+            ])
+            ->add('boutonReinitialiser', ResetType::class, [
+                'label' => 'Reinitialiser',
             ]);
-
-           $builder
-            ->add('btnCreate', SubmitType::class, [
-                'label' => 'Enregistrer'
-            ])
-
-
-        ;
     }
 
     public function configureOptions(OptionsResolver $resolver): void
