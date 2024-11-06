@@ -17,6 +17,7 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Core\User\UserInterface;
+use function PHPUnit\Framework\throwException;
 
 class SortieController extends AbstractController
 {
@@ -39,20 +40,19 @@ class SortieController extends AbstractController
         $rechercheSortieForm->handleRequest($request);
 
 
-        if($rechercheSortieForm->isSubmitted()){
+        if ($rechercheSortieForm->isSubmitted()) {
 
             $sorties = $sortieRepository->rechercherSortieParFiltre($sortiesRechercher, $this->getUser());
 
 
-
-            return $this->render('sortie/index.html.twig',[
+            return $this->render('sortie/index.html.twig', [
                 'rechercheForm' => $rechercheSortieForm,
                 'sorties' => $sorties,
             ]);
         }
 
 
-        return $this->render('sortie/index.html.twig',[
+        return $this->render('sortie/index.html.twig', [
             'rechercheForm' => $rechercheSortieForm,
         ]);
     }
@@ -81,12 +81,13 @@ class SortieController extends AbstractController
 
             }
 
+            //TODO : Pour débug
             dump($sortieForm);
             dump($sortie);
 
             $em->persist($sortie);
             $em->flush();
-            $this->addFlash('success','sortie créée !');
+            $this->addFlash('success', 'La sortie a été créée !');
             return $this->redirectToRoute('app_sorties');
 
         }
@@ -96,41 +97,62 @@ class SortieController extends AbstractController
         ]);
     }
 
-        #[Route('/sortie/{id}', name: 'app_sortie_detail',requirements:['id'=>'\d+'], methods: ['GET'])]
+    #[Route('/sortie/{id}', name: 'app_sortie_detail', requirements: ['id' => '\d+'], methods: ['GET'])]
     public function detailSortie(int $id, SortieRepository $sortieRepository): Response
-        {
-            $sortie=$sortieRepository->find($id);
+    {
+        $sortie = $sortieRepository->find($id);
 
-            if(!$sortie){
-                throw $this->createNotFoundException('La sortie n\'existe pas');
-            }
-
-            return $this->render('sortie/details.html.twig', [
-                'sortie' => $sortie,
-            ]);
-
-
+        if (!$sortie) {
+            throw $this->createNotFoundException('La sortie n\'existe pas');
         }
 
-    #[Route('sortie/modifier/{id}', name: 'app_sortie_modifier', requirements: ['id'=>'\d+'], methods: ['GET', 'POST'])]
-    public function modifierSortie(int $id, SortieRepository $sortieRepository, Request $requeteHTTP): Response
+        return $this->render('sortie/details.html.twig', [
+            'sortie' => $sortie,
+        ]);
+
+
+    }
+
+    #[Route('sortie/modifier/{id}', name: 'app_sortie_modifier', requirements: ['id' => '\d+'], methods: ['GET', 'POST'])]
+    public function modifierSortie(int $id, EntityManagerInterface $em, SortieRepository $sortieRepository, EtatRepository $etatRepository, Request $requeteHTTP): Response
     {
         // Si l'id est positif, on recherche la sortie en BDD
-        if($id > 0) {
-            $sortie=$sortieRepository->find($id);
+        if ($id > 0) {
+            $sortie = $sortieRepository->find($id);
 
             // Si la sortie a été trouvée et que l'utilisateur·ice courant·e est l'organisateur·ice
-            if($sortie && $sortie->getOrganisateur()->getId() === $this->getUser()->getId()){
+            if ($sortie && $sortie->getOrganisateur()->getId() === $this->getUser()->getId()) {
 
                 // On génère le formulaire pré-rempli avec les données de la sortie
                 $formSortie = $this->createForm(SortieType::class, $sortie);
 
-                // On récupère les infos de la requête et on mappe dans '$utilisateur'
+                // On récupère les infos de la requête et on mappe dans '$sortie'
                 $formSortie->handleRequest($requeteHTTP);
 
-                // Si le formulaire est soumit
+                // Si le formulaire est soumis et a passé la validation
                 if ($formSortie->isSubmitted() && $formSortie->isValid()) {
-                    // TODO : Traitements à faire
+
+                    // TODO: Essayer de factoriser le code ?
+                    // Si le bouton "Enregistrer" a été cliqué, on ajoute l'état "En création"
+                    if ($formSortie->get('boutonEnregistrer')->isClicked()) {
+                        dump('Bouton Enregistrer cliqué !');
+                        $sortie->setEtat($etatRepository->findOneBy(['libelle' => 'En création']));
+
+                    // Si le bouton "Publier" a été cliqué, on ajoute l'état "Ouvert"
+                    } elseif ($formSortie->get('boutonPublier')->isClicked()) {
+                        dump('Bouton Publier cliqué !');
+                        $sortie->setEtat($etatRepository->findOneBy(['libelle' => 'Ouvert']));
+
+                    }
+
+                    //TODO : Pour débug
+                    dump($formSortie);
+                    dump($sortie);
+
+                    $em->persist($sortie);
+                    $em->flush();
+                    $this->addFlash('success', 'La sortie a été mise à jour !');
+                    return $this->redirectToRoute('app_sorties');
                 }
 
                 // Si le formulaire n'a pas été soumis, ou qu'il y a des erreurs, on retourne le formulaire à la vue
@@ -144,20 +166,20 @@ class SortieController extends AbstractController
         return $this->redirectToRoute('app_sortie_detail');
     }
 
-    #[Route('/sortie/{id}/inscription', name: 'app_sortie_inscription',requirements:['id'=>'\d+'], methods: ['GET','POST'])]
-    public function inscription(int $id, SortieRepository $sortieRepository,EntityManagerInterface $em): Response
+    #[Route('/sortie/{id}/inscription', name: 'app_sortie_inscription', requirements: ['id' => '\d+'], methods: ['GET', 'POST'])]
+    public function inscription(int $id, SortieRepository $sortieRepository, EntityManagerInterface $em): Response
     {
-        $sortie=$sortieRepository->find($id);
+        $sortie = $sortieRepository->find($id);
 
-        if(!$sortie){
+        if (!$sortie) {
             throw $this->createNotFoundException('La sortie n\'existe pas');
         }
 
         //récuperation de l'utilisateur
-        $participantInscrit=$this->getUser();
+        $participantInscrit = $this->getUser();
 
         //appel du service
-        $inscriptionReussie = $this->sortieService->inscrireParticipant($sortie,$participantInscrit,$em,$sortieRepository);
+        $inscriptionReussie = $this->sortieService->inscrireParticipant($sortie, $participantInscrit, $em, $sortieRepository);
 
         if (!$inscriptionReussie) {
             $this->addFlash('error', 'Impossible de vous inscrire à cette sortie.');
