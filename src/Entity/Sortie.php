@@ -4,6 +4,7 @@ namespace App\Entity;
 
 use App\Validator\DateLimiteInscription;
 use App\Repository\SortieRepository;
+use Couchbase\User;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\DBAL\Types\Types;
@@ -224,4 +225,7 @@ class Sortie
 
         return $this;
     }
+
+
+
 }
