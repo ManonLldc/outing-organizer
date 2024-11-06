@@ -10,6 +10,7 @@ use App\Repository\SortieRepository;
 use App\Form\SortieType;
 use App\Repository\EtatRepository;
 use Doctrine\ORM\EntityManagerInterface;
+use Doctrine\ORM\Mapping as ORM;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -70,11 +71,22 @@ class SortieController extends AbstractController
         return $this->render('sortie/creer.html.twig', [
             'sortieForm' => $sortieForm,
         ]);
-
     }
 
+        #[Route('/sortie/{id}', name: 'app_sortie_detail',requirements:['id'=>'\d+'], methods: ['GET'])]
+    public function detailSortie(int $id, SortieRepository $sortieRepository): Response
+        {
+            $sortie=$sortieRepository->find($id);
+
+            if(!$sortie){
+                throw $this->createNotFoundException('La sortie n\'existe pas');
+            }
+
+            return $this->render('sortie/details.html.twig', [
+                'sortie' => $sortie,
+            ]);
 
 
-
+        }
 
 }
