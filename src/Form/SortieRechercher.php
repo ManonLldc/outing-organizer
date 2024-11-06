@@ -15,14 +15,20 @@ private ?DateTimeImmutable $dateDebutRecherche = null;
 private ?DateTimeImmutable $dateFinRecherche = null;
 private ?bool $organisateur = null;
 private ?bool $inscrit = null;
-private Campus $campus;
+private ?Campus $campus = null;
 private ?bool $passees = null;
+private ?bool $nonInscrit = null;
 
-    /**
-     * Constructeur vide
-     */
-    public function __construct()
+
+
+    public function getNonInscrit(): ?bool
     {
+        return $this->nonInscrit;
+    }
+
+    public function setNonInscrit(?bool $nonInscrit): void
+    {
+        $this->nonInscrit = $nonInscrit;
     }
 
     public function getNom(): ?string
@@ -75,12 +81,12 @@ private ?bool $passees = null;
         $this->inscrit = $inscrit;
     }
 
-    public function getCampus(): Campus
+    public function getCampus(): ?Campus
     {
         return $this->campus;
     }
 
-    public function setCampus(Campus $campus): void
+    public function setCampus(?Campus $campus): void
     {
         $this->campus = $campus;
     }
@@ -95,7 +101,12 @@ private ?bool $passees = null;
         $this->passees = $passees;
     }
 
-
+    /**
+     * Constructeur vide
+     */
+    public function __construct()
+    {
+    }
 
 
 }

@@ -25,6 +25,7 @@ class RechercheSortiesType extends AbstractType
                 'class'=> Campus::class,
                 'choice_label' => 'nom',
 
+
             ])
             ->add('nom', TextType::class, [
                 'label' => 'Le nom de la sortie contient : ',
@@ -53,11 +54,15 @@ class RechercheSortiesType extends AbstractType
                 'required' => false
             ])
             ->add('inscrit', CheckboxType::class, [
+                'label' => 'Sorties auxquelles je suis inscrit/e',
+                'required' => false
+            ])
+            ->add('nonInscrit', CheckboxType::class, [
                 'label' => 'Sorties auxquelles je ne suis pas inscrit/e',
                 'required' => false
             ])
             ->add('passees', CheckboxType::class, [
-                'label' => 'Sorties auxquelles je ne suis pas inscrit/e',
+                'label' => 'Sorties passées',
                 'required' => false
             ])
         ;
