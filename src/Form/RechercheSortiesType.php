@@ -28,13 +28,15 @@ class RechercheSortiesType extends AbstractType
             ])
             ->add('nom', TextType::class, [
                 'label' => 'Le nom de la sortie contient : ',
-                'required' => false
+                'required' => false,
+
 
             ])
 
             ->add('dateDebutRecherche',DateType::class, [
                 'label'=>'Entre ',
-                'required' => false
+                'required' => false,
+
             ])
 
             ->add('dateFinRecherche', DateType::class, [

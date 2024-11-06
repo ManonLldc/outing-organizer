@@ -25,27 +25,27 @@ class SortieRepository extends ServiceEntityRepository
 
         public function rechercherSortieParFiltre($value): array
         {
-
-            if (!empty($value->nom)) {
+            $queryBuilder = $this->createQueryBuilder('sortie');
+            if ($value->getNom()) {
                 $queryBuilder = $this->createQueryBuilder('sortie')
                     ->andWhere('sortie.nom LIKE :value')
                     ->setParameter('value', '%'.$value->getNom().'%');
             }
-            if (empty($value->dateDebut)) {
+            if ($value->getDateHeureDebut()) {
                 $queryBuilder = $this->createQueryBuilder('sortie')
                     ->andWhere('sortie.dateHeureDebut >= :value')
                     ->setParameter('value', $value->getDateDebutRecherche());
             }
-            if (empty($value->dateDebut)) {
-                $queryBuilder = $this->createQueryBuilder('sortie')
-                    ->andWhere('sortie.dateHeureDebut <= :value')
-                    ->setParameter('value', $value->getDateFinRecherche());
-            }
-            if($value->organisateur()){
-                $queryBuilder = $this->createQueryBuilder('sortie')
-                    ->andWhere('sortie.organisateur.id = :value')
-                    ->setParameter('value', $this->getParticipant()->getId());
-            }
+//            if (!empty($value->dateHeureFin)) {
+//                $queryBuilder
+//                    ->andWhere('sortie.dateHeureDebut <= :value')
+//                    ->setParameter('value', $value->getDateFinRecherche());
+//            }
+//            if($value->organisateur()){
+//                $queryBuilder = $this->createQueryBuilder('sortie')
+//                    ->andWhere('sortie.organisateur.id = :value')
+//                    ->setParameter('value', $this->getParticipant()->getId());
+//            }
 //            if ($value->participant){
 //                $queryBuilder = $this->createQueryBuilder('sortie')
 //                    ->andWhere('sortie.participant = :value')

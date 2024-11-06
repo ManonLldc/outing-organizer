@@ -26,11 +26,12 @@ class SortieController extends AbstractController
         $rechercheSortieForm->handleRequest($request);
 
 
-            dump($rechercheSortieForm->isSubmitted());
+        dump($rechercheSortieForm->isSubmitted());
         if($rechercheSortieForm->isSubmitted()){
 
-            $sorties = $sortieRepository->rechercherSortieParFiltre($sortiesRechercher);
-
+//              Les filtres ne sont pas encore codés
+//            $sorties = $sortieRepository->rechercherSortieParFiltre($sortiesRechercher);
+                $sorties = $sortieRepository->findAll();
 
             return $this->render('sortie/index.html.twig',[
                 'rechercheForm' => $rechercheSortieForm,
