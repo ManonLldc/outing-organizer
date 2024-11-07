@@ -23,11 +23,11 @@ class CampusFixtures extends Fixture
 
             $campus2 = new Campus();
             $campus2->setNom('Niort');
-            $manager->persist($campus1);
+            $manager->persist($campus2);
 
             $campus3 = new Campus();
             $campus3->setNom('Quimper');
-            $manager->persist($campus1);
+            $manager->persist($campus3);
 
 
 

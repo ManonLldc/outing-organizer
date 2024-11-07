@@ -4,16 +4,20 @@ namespace App\DataFixtures;
 
 use App\Entity\Campus;
 use App\Entity\Participant;
-use App\Entity\Sortie;
 use Doctrine\Bundle\FixturesBundle\Fixture;
 use Doctrine\Persistence\ObjectManager;
+use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 
 class ParticipantFixtures extends Fixture
 {
+
+    public function __construct(UserPasswordHasherInterface $userPasswordHasher)
+    {
+    }
+
     public function load(ObjectManager $manager): void
     {
         $faker = \Faker\Factory::create('fr_FR');
-        $sortie = $manager->getRepository(Sortie::class)->findAll();
         $campus = $manager->getRepository(Campus::class)->findAll();
 
         for ($i = 0; $i < 10; $i++) {
@@ -21,12 +25,12 @@ class ParticipantFixtures extends Fixture
             $participant->setMail($faker->email);
             $password=$this->userPasswordHasher->hashPassword($participant,'123456');
             $participant->setPassword($password);
+            $participant->setRoles(['ROLE_USER']);
             $participant->setNom($faker->lastName());
             $participant->setPrenom($faker->firstName());
             $participant->setTelephone($faker->phoneNumber());
-            $participant->addSortie($faker->randomElement($sortie));
             $participant->setCampus($faker->randomElement($campus));
-            $participant->setActif(1);
+            $participant->setActif($faker->boolean());
             $manager->persist($participant);
 
 
@@ -37,6 +41,7 @@ class ParticipantFixtures extends Fixture
     }
     public function getDependencies():array
     {
-        return [SortieFixtures::class, CampusFixtures::class];
+        return [CampusFixtures::class];
     }
+
 }

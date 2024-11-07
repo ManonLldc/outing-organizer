@@ -15,16 +15,20 @@ class EtatFixtures extends Fixture
        $manager->persist($etat1);
 
         $etat2 = new Etat();
-        $etat2->setLibelle('En cours');
+        $etat2->setLibelle('Activité en cours');
         $manager->persist($etat2);
 
         $etat3 = new Etat();
-        $etat3->setLibelle('Fermé');
+        $etat3->setLibelle('Passée');
         $manager->persist($etat3);
 
         $etat4 = new Etat();
         $etat4->setLibelle('Ouvert');
         $manager->persist($etat4);
+
+        $etat5 = new Etat();
+        $etat5->setLibelle('Annulée');
+        $manager->persist($etat5);
 
 
         $manager->flush();
