@@ -13,12 +13,12 @@ class CampusFixtures extends Fixture
         $faker = \Faker\Factory::create('fr_FR');
 
 
-            $campus = new Campus();
-            $campus->setNom('Rennes');
-            $manager->persist($campus);
-
             $campus1 = new Campus();
-            $campus1->setNom('Nantes');
+            $campus1->setNom('Rennes');
+            $manager->persist($campus1);
+
+            $campus2 = new Campus();
+            $campus2->setNom('Nantes');
             $manager->persist($campus1);
 
             $campus2 = new Campus();

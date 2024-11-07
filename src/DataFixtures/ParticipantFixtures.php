@@ -29,7 +29,7 @@ class ParticipantFixtures extends Fixture
             $participant->setNom($faker->lastName());
             $participant->setPrenom($faker->firstName());
             $participant->setTelephone($faker->phoneNumber());
-            $participant->setCampus($faker->randomElement($campus));
+            $participant->setCampus($this->getReference('campus', $campus[$i]));
             $participant->setActif($faker->boolean());
             $manager->persist($participant);
 

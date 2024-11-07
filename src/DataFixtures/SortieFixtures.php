@@ -4,6 +4,7 @@ namespace App\DataFixtures;
 
 use App\Entity\Campus;
 use App\Entity\Etat;
+use App\Entity\Participant;
 use App\Entity\Sortie;
 use Doctrine\Bundle\FixturesBundle\Fixture;
 use Doctrine\Persistence\ObjectManager;
@@ -13,6 +14,7 @@ class SortieFixtures extends Fixture
     public function load(ObjectManager $manager): void
     {
         $faker = \Faker\Factory::create('fr_FR');
+        $participant = $manager->getRepository(Participant::class)->findAll();
         $campus = $manager->getRepository(Campus::class)->findAll();
         $etat = $manager->getRepository(Etat::class)->findAll();
 
@@ -30,6 +32,22 @@ class SortieFixtures extends Fixture
 
         $sortie->setNbInscriptionMax($faker->numberBetween(4,10));
         $sortie->setInfosSortie($faker->paragraph());
+//        $sortie->addParticipant($faker->randomElement($participant));
+
+        //boucle pour ajouter des particpants
+        //Le nbr de participant sera entre 1 et le nbr max d'inscrit
+        //init de la variable nbInscrit pour la 1ere entrée
+        $nbInscritRandom = $faker->numberBetween(1,$sortie->getNbInscriptionMax());
+
+        for ($j = 1; $j <= $nbInscritRandom; $j++) {
+            $sortie->addParticipant($participant = $this->getReference('participant'.rand(1,20)));
+            //reatribution d'un nbr random pour les boucles suivantes
+            $nbInscritRandom=$faker->numberBetween(1,$sortie->getNbInscriptionMax());
+        }
+
+
+        $sortie->setOrganisateur($faker->randomElement($participant));
+
 
         $sortie->setCampus($faker->randomElement($campus));
         $sortie->setEtat($faker->randomElement($etat));
@@ -41,7 +59,7 @@ class SortieFixtures extends Fixture
     }
     public function getDependencies():array
     {
-        return [CampusFixtures::class, EtatFixtures::class];
+        return [CampusFixtures::class, EtatFixtures::class, ParticipantFixtures::class];
     }
 
 }

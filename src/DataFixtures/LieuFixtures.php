@@ -20,7 +20,7 @@ class LieuFixtures extends Fixture
            $lieu->setRue($faker->streetAddress);
            $lieu->setLatitude($faker->latitude);
            $lieu->setLongitude($faker->longitude);
-           $lieu->setVille($faker->randomElement($ville));
+           $lieu->setVille($ville = $this->getReference('ville'.rand(1,10)));
            $manager->persist($lieu);
        }
 
