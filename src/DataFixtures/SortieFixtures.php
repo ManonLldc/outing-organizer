@@ -43,7 +43,7 @@ class SortieFixtures extends Fixture implements DependentFixtureInterface
 
         $sortie->setOrganisateur($this->getReference('participant'.rand(1,20)));
         $sortie->setCampus($this->getReference('campus'.rand(1,3)));
-        $sortie->setEtat($this->getReference('etat'.rand(1,5)));
+        $sortie->setEtat($this->getReference('etat'.rand(1,7)));
         $sortie->setLieu($this->getReference('lieu'.rand(1,10)));
         $manager->persist($sortie);
 
