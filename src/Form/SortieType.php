@@ -7,6 +7,7 @@ use App\Entity\Lieu;
 use App\Entity\Sortie;
 use Symfony\Bridge\Doctrine\Form\Type\EntityType;
 use Symfony\Component\Form\AbstractType;
+use Symfony\Component\Form\Extension\Core\Type\DateType;
 use Symfony\Component\Form\Extension\Core\Type\IntegerType;
 use Symfony\Component\Form\Extension\Core\Type\ResetType;
 use Symfony\Component\Form\Extension\Core\Type\SubmitType;
@@ -23,12 +24,12 @@ class SortieType extends AbstractType
             ->add('nom', TextType::class, [
                 'label' => 'Nom de la sortie : ',
             ])
-            ->add('dateHeureDebut', null, [
+            ->add('dateHeureDebut', DateType::class, [
                 'label' => 'Date et heure de la sortie : ',
                 'widget' => 'single_text',
                 'required' => false,
             ])
-            ->add('dateLimiteInscription', null, [
+            ->add('dateLimiteInscription', DateType::class, [
                 'label' => 'Date limite d\'inscription : ',
                 'widget' => 'single_text',
                 'required' => false,

@@ -13,6 +13,7 @@ use App\Service\SortieService;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\Form\Extension\Core\Type\SubmitType;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
@@ -72,18 +73,12 @@ class SortieController extends AbstractController
         if ($sortieForm->isSubmitted() && $sortieForm->isValid()) {
 
             if ($sortieForm->get('boutonEnregistrer')->isClicked()) {
-                dump('Bouton Enregistrer cliqué !');
                 $sortie->setEtat($etatRepository->findOneBy(['libelle' => 'En création']));
 
             } elseif ($sortieForm->get('boutonPublier')->isClicked()) {
-                dump('Bouton Publier cliqué !');
                 $sortie->setEtat($etatRepository->findOneBy(['libelle' => 'Ouvert']));
 
             }
-
-            //TODO : Pour débug
-            dump($sortieForm);
-            dump($sortie);
 
             $em->persist($sortie);
             $em->flush();
@@ -120,11 +115,16 @@ class SortieController extends AbstractController
         if ($id > 0) {
             $sortie = $sortieRepository->find($id);
 
-            // Si la sortie a été trouvée et que l'utilisateur·ice courant·e est l'organisateur·ice
-            if ($sortie && $sortie->getOrganisateur()->getId() === $this->getUser()->getId()) {
+            // Si la sortie a été trouvée, que son état est 'En création' et que l'utilisateur·ice courant·e est l'organisateur·ice
+            if ($sortie && $sortie->getEtat()->getLibelle() === 'En création' && $sortie->getOrganisateur()->getId() === $this->getUser()->getId()) {
 
-                // On génère le formulaire pré-rempli avec les données de la sortie
-                $formSortie = $this->createForm(SortieType::class, $sortie);
+                // On génère le formulaire pré-rempli avec les données de la sortie et on y ajoute un bouton de suppression
+                $formSortie = $this->createForm(SortieType::class, $sortie)
+                    ->add('boutonSuppression', SubmitType::class, [
+                        'label' => 'Supprimer le brouillon',
+                        'validation_groups' => 'enregistrement',
+                    ]);
+                // TODO : Tenter de supprimer le validation_group pour ne faire aucun test
 
                 // On récupère les infos de la requête et on mappe dans '$sortie'
                 $formSortie->handleRequest($requeteHTTP);
@@ -132,26 +132,34 @@ class SortieController extends AbstractController
                 // Si le formulaire est soumis et a passé la validation
                 if ($formSortie->isSubmitted() && $formSortie->isValid()) {
 
-                    // TODO: Essayer de factoriser le code ?
-                    // Si le bouton "Enregistrer" a été cliqué, on ajoute l'état "En création"
-                    if ($formSortie->get('boutonEnregistrer')->isClicked()) {
-                        dump('Bouton Enregistrer cliqué !');
-                        $sortie->setEtat($etatRepository->findOneBy(['libelle' => 'En création']));
+                    // Si le bouton "Supprimer" a été cliqué, on supprime la sortie en BDD
+                    if ($formSortie->get('boutonSuppression')->isClicked()) {
 
-                    // Si le bouton "Publier" a été cliqué, on ajoute l'état "Ouvert"
-                    } elseif ($formSortie->get('boutonPublier')->isClicked()) {
-                        dump('Bouton Publier cliqué !');
-                        $sortie->setEtat($etatRepository->findOneBy(['libelle' => 'Ouvert']));
+                        $em->remove($sortie);
 
+                        $this->addFlash('warning', 'La sortie a été annulée !');
+
+                    } else {
+
+                        // Si le bouton "Enregistrer" a été cliqué, on ajoute l'état "En création" et on garde les modifications
+                        if ($formSortie->get('boutonEnregistrer')->isClicked()) {
+                            $sortie->setEtat($etatRepository->findOneBy(['libelle' => 'En création']));
+
+                            $this->addFlash('success', 'La sortie a été mise à jour !');
+
+                            // Si le bouton "Publier" a été cliqué, on ajoute l'état "Ouvert" et on garde les modifications
+                        } elseif ($formSortie->get('boutonPublier')->isClicked()) {
+                            $sortie->setEtat($etatRepository->findOneBy(['libelle' => 'Ouvert']));
+
+                            $this->addFlash('success', 'La sortie a été publiée !');
+
+                            // Si le bouton "Annuler" a été cliqué, on ajoute l'état "Annulée" sans prendre en compte les autres valeurs du formulaire modifications
+                        }
+
+                        $em->persist($sortie);
                     }
 
-                    //TODO : Pour débug
-                    dump($formSortie);
-                    dump($sortie);
-
-                    $em->persist($sortie);
                     $em->flush();
-                    $this->addFlash('success', 'La sortie a été mise à jour !');
                     return $this->redirectToRoute('app_sorties');
                 }
 
@@ -162,11 +170,12 @@ class SortieController extends AbstractController
             }
         }
 
-        // S'il y a un problème, on redirige vers la page de détails
-        return $this->redirectToRoute('app_sortie_detail');
+        // Si la sortie n'a pas pu être trouvée ou si la modification n'est pas autorisée, on redirige vers la page de détails
+        return $this->redirectToRoute('app_sorties');
     }
 
-    #[Route('/sortie/{id}/inscription', name: 'app_sortie_inscription', requirements: ['id' => '\d+'], methods: ['GET', 'POST'])]
+    #[
+        Route('/sortie/{id}/inscription', name: 'app_sortie_inscription', requirements: ['id' => '\d+'], methods: ['GET', 'POST'])]
     public function inscription(int $id, SortieRepository $sortieRepository, EntityManagerInterface $em): Response
     {
         $sortie = $sortieRepository->find($id);
