@@ -11,6 +11,7 @@ use App\Form\SortieType;
 use App\Repository\EtatRepository;
 use App\Security\SortieInscriptionVoter;
 use App\Service\SortieService;
+use Doctrine\ORM\EntityManager;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
