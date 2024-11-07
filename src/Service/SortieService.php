@@ -11,36 +11,13 @@ class SortieService
 {
     private SortieRepository $sortieRepository;
     private EtatRepository $etatRepository;
-    private EntityManagerInterface $entityManager;
+    private EntityManagerInterface $em;
 
-    public function __construct(SortieRepository $sortieRepository, EtatRepository $etatRepository,EntityManagerInterface $entityManager)
+    public function __construct(SortieRepository $sortieRepository, EtatRepository $etatRepository, EntityManagerInterface $entityManager)
     {
         $this->sortieRepository = $sortieRepository;
         $this->etatRepository = $etatRepository;
-        $this->entityManager = $entityManager;
-    }
-
-    /*
-     * Callbacks pour filtrer les entrées du tableau d'états
-     */
-    private function cloturee ($etat): Array {
-        return $etat['libelle'] === 'Cloturée';
-    }
-
-    private function ouvert ($etat): Array {
-        return $etat['libelle'] === 'Ouvert';
-    }
-
-    private function enCours ($etat): Array {
-        return $etat['libelle'] === 'Activité en cours';
-    }
-
-    private function passee ($etat): Array {
-        return $etat['libelle'] === 'Passée';
-    }
-
-    private function historisee ($etat): Array {
-        return $etat['libelle'] === 'Historisée';
+        $this->em = $entityManager;
     }
 
     /**
@@ -48,29 +25,82 @@ class SortieService
      */
     public function mettreAJourEtatSorties(): void
     {
-        // On récupère toutes les sorties
+        // On récupère toutes les sorties et tout les états
         // TODO : Factoriser avec la route "app_sorties" ?
         $sorties = $this->sortieRepository->findAll();
         $etats = $this->etatRepository->findAll();
 
-        $etatCloturee = array_filter($etats, "cloturee");
-        $etatOuvert = array_filter($etats, "ouvert");
-        $etatEnCours = array_filter($etats, "enCours");
-        $etatPassee = array_filter($etats, "passee");
-        $etatHistorisée = array_filter($etats, "historisee");
-
-        dump($etatOuvert);
-        dd($etats);
-
-        $dateDuJour = new \DateTimeImmutable();
-
-        foreach ($sorties as $sortie) {
-
-            // Si le nombre de participants max est atteint ou que la date limite d'inscription est dépassée
-            if (count($sortie->getParticipants()) >= $sortie->getNbInscriptionMax() || $dateDuJour > $sortie->getDateLimiteInscription()) {
-                $sortie->setEtat($etats[]);
+        // On parcourt le tableau d'états et on récupère ceux qui nous intéressent
+        foreach ($etats as $etat) {
+            switch ($etat->getLibelle()) {
+                case 'Cloturée':
+                    $etatCloturee = $etat;
+                    break;
+                case 'Ouvert':
+                    $etatOuvert = $etat;
+                    break;
+                case 'Activité en cours':
+                    $etatEnCours = $etat;
+                    break;
+                case 'Passée':
+                    $etatPassee = $etat;
+                    break;
+                case 'Historisée':
+                    $etatHistorisee = $etat;
+                    break;
             }
         }
-    }
 
+        $dateDuJour = new \DateTime();
+
+        // TODO tester si ça marche : persist($sortie) utilisé plusieurs fois, toutes les sorties seront-elles mises à jour ?
+        foreach ($sorties as $sortie) {
+
+            // Si la date de début est dépassée, trois cas possibles
+            if ($dateDuJour >= $sortie->getDateHeureDebut()) {
+
+                // Si la date de début est dépassée depuis plus d'un mois → l'état passe à 'Historisée'
+                if (date_add($dateDuJour, \DateInterval::createFromDateString('1 month')) >= $sortie->getDateHeureDebut()) {
+
+                    $sortie->setEtat($etatHistorisee);
+                    dump($sortie);
+                    $this->em->persist($sortie);
+
+                // Sinon, si l'activité est terminée, mais depuis moins d'un mois → l'état passe à 'Passée'
+                } elseif (date_add($dateDuJour, \DateInterval::createFromDateString("$sortie->getDuree() minutes")) >= $sortie->getDateHeureDebut()) {
+
+                    $sortie->setEtat($etatPassee);
+                    dump($sortie);
+                    $this->em->persist($sortie);
+
+                // Sinon → l'activité est en cours
+                } else {
+
+                    $sortie->setEtat($etatEnCours);
+                    dump($sortie);
+                    $this->em->persist($sortie);
+                }
+
+            // Sinon, si le nombre de participants max est atteint OU que la date limite d'inscription est dépassée → l'état passe à 'Cloturée'
+            } elseif (count($sortie->getParticipants()) >= $sortie->getNbInscriptionMax()
+                || $dateDuJour >= $sortie->getDateLimiteInscription()) {
+
+                $sortie->setEtat($etatCloturee);
+                dump($sortie);
+                $this->em->persist($sortie);
+
+            // Sinon si l'état est 'Cloturée' ET le nombre de participants max n'est pas atteint ET que la date limite d'inscription n'est pas dépassée
+            // → l'état passe à 'Ouvert' (Cas d'une activité 'Cloturée' à cause du nombre de participants, mais quelqu'un se désiste avant la date butoir)
+            } elseif ($sortie->getEtat()->getLibelle() === 'Cloturée'
+                && count($sortie->getParticipants()) < $sortie->getNbInscriptionMax()
+                && $dateDuJour < $sortie->getDateLimiteInscription()) {
+
+                $sortie->setEtat($etatOuvert);
+                dump($sortie);
+                $this->em->persist($sortie);
+            }
+        }
+
+        $this->em->flush();
+    }
 }
