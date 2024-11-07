@@ -123,9 +123,7 @@ class SortieController extends AbstractController
                     ->add('boutonSuppression', SubmitType::class, [
                         'label' => 'Supprimer le brouillon',
                         'attr' => ['class' => 'btn-warning'],
-                        'validation_groups' => 'enregistrement',
                     ]);
-                // TODO : Tenter de supprimer le validation_group pour ne faire aucun test
 
                 // On récupère les infos de la requête et on mappe dans '$sortie'
                 $formSortie->handleRequest($requeteHTTP);

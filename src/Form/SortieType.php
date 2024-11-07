@@ -23,6 +23,7 @@ class SortieType extends AbstractType
         $builder
             ->add('nom', TextType::class, [
                 'label' => 'Nom de la sortie : ',
+                'required' => false,
             ])
             ->add('dateHeureDebut', DateType::class, [
                 'label' => 'Date et heure de la sortie : ',
