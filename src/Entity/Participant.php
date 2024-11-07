@@ -5,11 +5,11 @@ namespace App\Entity;
 use App\Repository\ParticipantRepository;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
-use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
 use Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface;
 use Symfony\Component\Security\Core\User\UserInterface;
+use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Entity(repositoryClass: ParticipantRepository::class)]
 #[ORM\UniqueConstraint(name: 'UNIQ_IDENTIFIER_MAIL', fields: ['mail'])]
@@ -22,6 +22,10 @@ class Participant implements UserInterface, PasswordAuthenticatedUserInterface
     private ?int $id = null;
 
     #[ORM\Column(length: 255)]
+    #[Assert\NotBlank]
+//    #[Assert\Unique]
+    #[Assert\Length(max: 255, maxMessage: 'L\'adresse mail ne doit pas contenir plus de 255 caractères')]
+    #[Assert\Regex(pattern: '/^[\w\-\.]+@([\w-]+\.)+[\w-]{2,}$/', message: 'Veuillez saisir une adresse mail valide')]
     private ?string $mail = null;
 
     /**
@@ -34,18 +38,29 @@ class Participant implements UserInterface, PasswordAuthenticatedUserInterface
      * @var string The hashed password
      */
     #[ORM\Column]
+    #[Assert\Regex(pattern: '/^((?=\S*?[A-Z])(?=\S*?[a-z])(?=\S*?[0-9]).{6,})\S$/', message: 'Le mot de passe doit au moins contenir : 6 caractères dont 1 minuscule, 1 majuscule, 1 chiffre et pas d\'espace')]
     private ?string $password = null;
 
     #[ORM\Column(length: 255)]
+    #[Assert\NotBlank]
+    #[Assert\Length(min: 2,max: 255, minMessage: 'Le nom doit contenir au moins 2 caractères', maxMessage: 'Le nom ne doit pas contenir plus de 255 caractères')]
     private ?string $nom = null;
 
     #[ORM\Column(length: 255)]
+    #[Assert\NotBlank]
+    #[Assert\Length(min: 2,max: 255, minMessage: 'Le prénom doit contenir au moins 2 caractères', maxMessage: 'Le prénom ne doit pas contenir plus de 255 caractères')]
     private ?string $prenom = null;
 
     #[ORM\Column(length: 10, nullable: true)]
+    #[Assert\NotBlank]
+    #[Assert\Length(exactly: 10, exactMessage: 'Veuillez saisir un numéro de téléphone à 10 chiffres')]
+    #[Assert\Regex(pattern: '/^(0|(\+[0-9]{2}[. -]?))[1-9]([. -]?[0-9][0-9]){4}$/', message: 'Veuillez saisir un numéro de téléphone valide')]
     private ?string $telephone = null;
 
     #[ORM\Column(length: 255)]
+    #[Assert\NotBlank]
+//    #[Assert\Unique]
+    #[Assert\Length(min: 2,max: 255, minMessage: 'Le pseudo doit contenir au moins 2 caractères', maxMessage: 'Le pseudo ne doit pas contenir plus de 255 caractères')]
     private ?string $pseudo = null;
 
     /**
@@ -62,6 +77,7 @@ class Participant implements UserInterface, PasswordAuthenticatedUserInterface
 
     #[ORM\ManyToOne(inversedBy: 'participants')]
     #[ORM\JoinColumn(nullable: false)]
+    #[Assert\NotBlank]
     private ?Campus $campus = null;
 
     #[ORM\Column]

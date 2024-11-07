@@ -6,14 +6,6 @@
 
 {% block body %}
 
-    {% for label, messages in app.flashes %}
-        <div class="alert alert-{{ label }}">
-            {% for message in messages %}
-                {{ message }}
-            {% endfor %}
-        </div>
-    {% endfor %}
-
     <h2>{{ sortie.nom }}</h2>
 
     <div>
