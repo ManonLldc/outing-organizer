@@ -10,6 +10,7 @@ use App\Repository\SortieRepository;
 use App\Form\SortieType;
 use App\Repository\EtatRepository;
 use App\Security\SortieInscriptionVoter;
+use App\Security\SortieModifVoter;
 use App\Service\SortieService;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Mapping as ORM;
@@ -129,8 +130,8 @@ class SortieController extends AbstractController
         if ($id > 0) {
             $sortie = $sortieRepository->find($id);
 
-            // Si la sortie a été trouvée, que son état est 'En création' et que l'utilisateur·ice courant·e est l'organisateur·ice
-            if ($sortie && $sortie->getEtat()->getLibelle() === 'En création' && $sortie->getOrganisateur()->getId() === $this->getUser()->getId()) {
+            //si correspond aux contraintes du voter
+            if ((!$this->isGranted(SortieModifVoter::MODIFIER, $sortie))) {
 
                 // On génère le formulaire pré-rempli avec les données de la sortie et on y ajoute un bouton de suppression
                 $formSortie = $this->createForm(SortieType::class, $sortie)
@@ -206,7 +207,7 @@ class SortieController extends AbstractController
             return $this->redirectToRoute('app_sortie_detail', ['id' => $id]);
         }
 
-        //si autisorisé à voter, on ajoute le participant
+
         $participantInscrit=$this->getUser();
         $sortie->addParticipant($participantInscrit);
 
