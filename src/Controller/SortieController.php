@@ -9,6 +9,7 @@ use App\Form\SortieRechercher;
 use App\Repository\SortieRepository;
 use App\Form\SortieType;
 use App\Repository\EtatRepository;
+use App\Security\SortieInscriptionVoter;
 use App\Service\SortieService;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Mapping as ORM;
@@ -18,7 +19,6 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Core\User\UserInterface;
-use function PHPUnit\Framework\throwException;
 
 class SortieController extends AbstractController
 {
@@ -67,6 +67,10 @@ class SortieController extends AbstractController
         $sortie->setOrganisateur($this->getUser());
         $sortie->setCampus($this->getUser()->getCampus());
 
+        $etatParDefaut = $etatRepository->find(1);
+        if ($etatParDefaut) {
+            $sortie->setEtat($etatParDefaut);
+        }
         $sortieForm = $this->createForm(SortieType::class, $sortie);
         $sortieForm->handleRequest($request);
 
@@ -195,19 +199,24 @@ class SortieController extends AbstractController
             throw $this->createNotFoundException('La sortie n\'existe pas');
         }
 
-        //récuperation de l'utilisateur
-        $participantInscrit = $this->getUser();
 
-        //appel du service
-        $inscriptionReussie = $this->sortieService->inscrireParticipant($sortie, $participantInscrit, $em, $sortieRepository);
-
-        if (!$inscriptionReussie) {
+        //verification des droits d'inscription avec le voter
+        if (!$this->isGranted(SortieInscriptionVoter::INSCRIPTION, $sortie)) {
             $this->addFlash('error', 'Impossible de vous inscrire à cette sortie.');
             return $this->redirectToRoute('app_sortie_detail', ['id' => $id]);
         }
 
+        //si autisorisé à voter, on ajoute le participant
+        $participantInscrit=$this->getUser();
+        $sortie->addParticipant($participantInscrit);
+
+
+        $em->persist($sortie);
+        $em->flush();
+
         $this->addFlash('success', 'Vous êtes bien inscrit à la sortie !');
         return $this->redirectToRoute('app_sortie_detail', ['id' => $id]);
     }
+
 
 }
