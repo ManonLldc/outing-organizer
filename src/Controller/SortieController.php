@@ -122,6 +122,7 @@ class SortieController extends AbstractController
                 $formSortie = $this->createForm(SortieType::class, $sortie)
                     ->add('boutonSuppression', SubmitType::class, [
                         'label' => 'Supprimer le brouillon',
+                        'attr' => ['class' => 'btn-warning'],
                         'validation_groups' => 'enregistrement',
                     ]);
                 // TODO : Tenter de supprimer le validation_group pour ne faire aucun test
