@@ -42,10 +42,18 @@ class SortieModifVoter extends Voter
 
         $sortie = $subject;
 
-        // Si la sortie a été trouvée, que son état est 'En création' et que l'utilisateur·ice courant·e est l'organisateur·ice
-        return $sortie->getEtat()->getLibelle() === 'En création' &&
-            $sortie->getOrganisateur()->getId() === $participant->getId();
-
+        // Vérifier l'état de la sortie "En création"
+        if ($sortie->getEtat()->getLibelle() !== 'En création') {
+            return false;
         }
+
+        // Vérifie que l'utilisateur connecté est l'organisateur de la sortie
+        if ($sortie->getOrganisateur()->getId() !== $participant->getId()) {
+            return false;
+        }
+
+        // Si toutes les conditions sont ok, on retourne true
+        return true;
+    }
 
 }
