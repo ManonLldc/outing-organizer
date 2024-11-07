@@ -64,6 +64,11 @@ class SortieType extends AbstractType
             ])
             ->add('boutonPublier', SubmitType::class, [
                 'label' => 'Publier la sortie',
+                // On ajoute des attributs HTML
+                'attr' => [
+                    'class' => 'btn-success',
+                    'onclick' => 'confirm("Voulez-vous publier cette sortie ?")',
+                ],
                 'validation_groups' => 'publication',
             ])
             ->add('boutonReinitialiser', ResetType::class, [
