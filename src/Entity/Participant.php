@@ -38,6 +38,7 @@ class Participant implements UserInterface, PasswordAuthenticatedUserInterface
      * @var string The hashed password
      */
     #[ORM\Column]
+    #[Assert\Regex(pattern: '/^((?=\S*?[A-Z])(?=\S*?[a-z])(?=\S*?[0-9]).{6,})\S$/', message: 'Le mot de passe doit au moins contenir : 6 caractères dont 1 minuscule, 1 majuscule, 1 chiffre et pas d\'espace')]
     private ?string $password = null;
 
     #[ORM\Column(length: 255)]
