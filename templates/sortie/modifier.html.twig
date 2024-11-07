@@ -1,0 +1,30 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Modification de votre sortie{% endblock %}
+
+{% block body %}
+    <h2>Mon profil</h2>
+
+    {% for message in app.flashes('error') %}
+        <div>
+            {{ message }}
+        </div>
+    {% endfor %}
+
+    {% for message in app.flashes('success') %}
+        <div>
+            {{ message }}
+        </div>
+    {% endfor %}
+
+    {#    Début de la balise form #}
+    {{ form_start(formSortie) }}
+
+    {#    Contenu du formulaire #}
+    {{ form_widget(formSortie) }}
+
+    {#    Fin de la balise form #}
+    {{ form_end(formSortie) }}
+{% endblock %}
+
+

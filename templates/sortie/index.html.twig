@@ -2,8 +2,20 @@
 
 {% block title %}Consulter les sorties{% endblock %}
 
-
 {% block body %}
+
+    {% for message in app.flashes('error') %}
+        <div>
+            {{ message }}
+        </div>
+    {% endfor %}
+
+    {% for message in app.flashes('success') %}
+        <div>
+            {{ message }}
+        </div>
+    {% endfor %}
+
     <h1>Rechercher les sorties</h1>
 
     {{ form_start(rechercheForm) }}
