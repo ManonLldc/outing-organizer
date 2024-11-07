@@ -30,6 +30,15 @@
             </p>
             <hr>
         {% endfor %}
+        {% else %}
+            <h1>Les sorties :</h1>
+            {% for sortie in allSorties %}
+                <p>Nom de la sortie : {{ sortie.nom | upper }}</p>
+                <p>Date de debut de la sortie : {{ sortie.dateHeureDebut |  date('d-m-Y') }}</p>
+                <p>Campus : {{ sortie.campus.nom }}</p>
+                <hr>
+            {% endfor %}
+
 
     {% endif %}
 
