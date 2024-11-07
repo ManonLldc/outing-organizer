@@ -53,10 +53,10 @@ class SortieType extends AbstractType
                 'label' => 'Campus : ',
             ])
             ->add('lieu', EntityType::class, [
+                'required' => false,
                 'class' => Lieu::class,
                 'choice_label' => 'nom',
                 'label' => 'Lieu : ',
-                'empty_data' => new Lieu(),
             ])
             ->add('boutonEnregistrer', SubmitType::class, [
                 'label' => 'Enregistrer le brouillon',
