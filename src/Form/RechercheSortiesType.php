@@ -37,12 +37,14 @@ class RechercheSortiesType extends AbstractType
             ->add('dateDebutRecherche',DateType::class, [
                 'label'=>'Entre ',
                 'required' => false,
+                'widget' => 'single_text',
 
             ])
 
             ->add('dateFinRecherche', DateType::class, [
                 'label'=>'et ',
-                'required' => false
+                'required' => false,
+                'widget' => 'single_text',
             ])
             ->add('organisateur', CheckboxType::class, [
                 'label' => 'Sorties dont je suis l\'organisateu/trice',
