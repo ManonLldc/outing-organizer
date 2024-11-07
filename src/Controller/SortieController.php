@@ -166,7 +166,6 @@ class SortieController extends AbstractController
 
                             $this->addFlash('success', 'La sortie a été publiée !');
 
-                            // Si le bouton "Annuler" a été cliqué, on ajoute l'état "Annulée" sans prendre en compte les autres valeurs du formulaire modifications
                         }
 
                         $em->persist($sortie);
@@ -187,8 +186,7 @@ class SortieController extends AbstractController
         return $this->redirectToRoute('app_sorties');
     }
 
-    #[
-        Route('/sortie/{id}/inscription', name: 'app_sortie_inscription', requirements: ['id' => '\d+'], methods: ['GET', 'POST'])]
+    #[Route('/sortie/{id}/inscription', name: 'app_sortie_inscription', requirements: ['id' => '\d+'], methods: ['GET', 'POST'])]
     public function inscription(int $id, SortieRepository $sortieRepository, EntityManagerInterface $em): Response
     {
         $sortie = $sortieRepository->find($id);
