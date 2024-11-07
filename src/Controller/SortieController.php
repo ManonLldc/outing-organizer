@@ -31,7 +31,7 @@ class SortieController extends AbstractController
         $this->sortieService = $sortieService;
     }
 
-    #[Route('/sorties', name: 'app_sorties')]
+    #[Route('/', name: 'app_sorties')]
     public function index(Request $request, SortieRepository $sortieRepository, UserInterface $user): Response
     {
 
