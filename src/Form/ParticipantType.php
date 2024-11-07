@@ -9,6 +9,8 @@ use Symfony\Bridge\Doctrine\Form\Type\EntityType;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\EmailType;
 use Symfony\Component\Form\Extension\Core\Type\PasswordType;
+use Symfony\Component\Form\Extension\Core\Type\ResetType;
+use Symfony\Component\Form\Extension\Core\Type\SubmitType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
@@ -40,6 +42,16 @@ class ParticipantType extends AbstractType
             ])
             ->add('pseudo', TextType::class, [
                 'label' => 'Pseudo',
+            ])
+            ->add('boutonEnregistrer', SubmitType::class, [
+                'label' => 'Enregistrer',
+                // On ajoute des attributs HTML
+                'attr' => [
+                    'class' => 'btn-success',
+                ],
+            ])
+            ->add('boutonReinitialiser', ResetType::class, [
+                'label' => 'Reinitialiser',
             ]);
 
         /*
@@ -62,6 +74,7 @@ class ParticipantType extends AbstractType
     {
         $resolver->setDefaults([
             'data_class' => Participant::class,
+            'sanitize_html' => true,
         ]);
     }
 }

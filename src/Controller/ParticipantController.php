@@ -95,6 +95,9 @@ class ParticipantController extends AbstractController
                 // On ajoute un message temporaire
                 $this->addFlash('success', 'Votre profil a bien été modifié !');
 
+                // Si tout va bien, on retourne à la liste des sorties
+                return $this->redirectToRoute('app_sorties');
+
             } catch (ORMException $e) {
                 dump($e->getMessage());
                 $this->addFlash('error', 'Désolé, une erreur s\'est produite :/'());
