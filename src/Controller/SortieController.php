@@ -9,6 +9,7 @@ use App\Form\SortieRechercher;
 use App\Repository\SortieRepository;
 use App\Form\SortieType;
 use App\Repository\EtatRepository;
+use App\Security\SortieInscriptionVoter;
 use App\Service\SortieService;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Mapping as ORM;
@@ -108,16 +109,20 @@ class SortieController extends AbstractController
             throw $this->createNotFoundException('La sortie n\'existe pas');
         }
 
-        //récuperation de l'utilisateur
-        $participantInscrit=$this->getUser();
 
-        //appel du service
-        $inscriptionReussie = $this->sortieService->inscrireParticipant($sortie,$participantInscrit,$em,$sortieRepository);
-
-        if (!$inscriptionReussie) {
+        //verification des droits d'inscription avec le voter
+        if (!$this->isGranted(SortieInscriptionVoter::INSCRIPTION, $sortie)) {
             $this->addFlash('error', 'Impossible de vous inscrire à cette sortie.');
             return $this->redirectToRoute('app_sortie_detail', ['id' => $id]);
         }
+
+        //si autisorisé à voter, on ajoute le participant
+        $participantInscrit=$this->getUser();
+        $sortie->addParticipant($participantInscrit);
+
+
+        $em->persist($sortie);
+        $em->flush();
 
         $this->addFlash('success', 'Vous êtes bien inscrit à la sortie !');
         return $this->redirectToRoute('app_sortie_detail', ['id' => $id]);
