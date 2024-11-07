@@ -108,6 +108,16 @@ class SortieController extends AbstractController
 
     }
 
+    /**
+     * Route qui permet de modifier / supprimer un brouillon en cours de création
+     *
+     * @param int $id
+     * @param EntityManagerInterface $em
+     * @param SortieRepository $sortieRepository
+     * @param EtatRepository $etatRepository
+     * @param Request $requeteHTTP
+     * @return Response
+     */
     #[Route('sortie/modifier/{id}', name: 'app_sortie_modifier', requirements: ['id' => '\d+'], methods: ['GET', 'POST'])]
     public function modifierSortie(int $id, EntityManagerInterface $em, SortieRepository $sortieRepository, EtatRepository $etatRepository, Request $requeteHTTP): Response
     {
@@ -122,7 +132,11 @@ class SortieController extends AbstractController
                 $formSortie = $this->createForm(SortieType::class, $sortie)
                     ->add('boutonSuppression', SubmitType::class, [
                         'label' => 'Supprimer le brouillon',
-                        'attr' => ['class' => 'btn-warning'],
+                        // On ajoute des attributs HTML
+                        'attr' => [
+                            'class' => 'btn-warning',
+                            'onclick' => 'confirm("Voulez-vous supprimer ce brouillon ?")',
+                        ],
                     ]);
 
                 // On récupère les infos de la requête et on mappe dans '$sortie'
