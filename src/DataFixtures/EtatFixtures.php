@@ -12,22 +12,27 @@ class EtatFixtures extends Fixture
     {
        $etat1 = new Etat();
        $etat1->setLibelle('En création');
+       $this->addReference('etat1', $etat1);
        $manager->persist($etat1);
 
         $etat2 = new Etat();
         $etat2->setLibelle('Activité en cours');
+        $this->addReference('etat2', $etat2);
         $manager->persist($etat2);
 
         $etat3 = new Etat();
         $etat3->setLibelle('Passée');
+        $this->addReference('etat3', $etat3);
         $manager->persist($etat3);
 
         $etat4 = new Etat();
         $etat4->setLibelle('Ouvert');
+        $this->addReference('etat4', $etat4);
         $manager->persist($etat4);
 
         $etat5 = new Etat();
         $etat5->setLibelle('Annulée');
+        $this->addReference('etat5', $etat5);
         $manager->persist($etat5);
 
 

@@ -15,19 +15,23 @@ class CampusFixtures extends Fixture
 
             $campus1 = new Campus();
             $campus1->setNom('Rennes');
+            $this->addReference('campus1',$campus1);
             $manager->persist($campus1);
 
             $campus2 = new Campus();
             $campus2->setNom('Nantes');
-            $manager->persist($campus1);
-
-            $campus2 = new Campus();
-            $campus2->setNom('Niort');
+            $this->addReference('campus2',$campus2);
             $manager->persist($campus2);
 
             $campus3 = new Campus();
-            $campus3->setNom('Quimper');
+            $campus3->setNom('Niort');
+            $this->addReference('campus3',$campus3);
             $manager->persist($campus3);
+
+            $campus4 = new Campus();
+            $campus4->setNom('Quimper');
+            $this->addReference('campus4',$campus4);
+            $manager->persist($campus4);
 
 
 

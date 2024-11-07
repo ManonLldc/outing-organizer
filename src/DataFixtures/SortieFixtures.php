@@ -7,22 +7,22 @@ use App\Entity\Etat;
 use App\Entity\Participant;
 use App\Entity\Sortie;
 use Doctrine\Bundle\FixturesBundle\Fixture;
+use Doctrine\Common\DataFixtures\DependentFixtureInterface;
 use Doctrine\Persistence\ObjectManager;
+use phpDocumentor\Reflection\Types\This;
 
-class SortieFixtures extends Fixture
+class SortieFixtures extends Fixture implements DependentFixtureInterface
 {
     public function load(ObjectManager $manager): void
     {
         $faker = \Faker\Factory::create('fr_FR');
-        $participant = $manager->getRepository(Participant::class)->findAll();
-        $campus = $manager->getRepository(Campus::class)->findAll();
-        $etat = $manager->getRepository(Etat::class)->findAll();
 
-    for ($i = 1; $i <= 10; $i++) {
+
+    for ($i = 1; $i <= 50; $i++) {
 
         $sortie = new Sortie();
         $sortie->setNom($faker->name);
-        $sortie->setDateHeureDebut($faker->dateTime->format('d/m/Y'));
+        $sortie->setDateHeureDebut(($faker->dateTimeBetween('-1year', '+10week')));
         $sortie->setDuree($faker->randomNumber(2));
 
         //ajouter des jours à la  date limite entre la date de créa et + 3 mois
@@ -30,27 +30,21 @@ class SortieFixtures extends Fixture
             \DateTimeImmutable::createFromMutable(
                 $faker->dateTimeBetween($sortie->getDateHeureDebut(), '+3 months')));
 
-        $sortie->setNbInscriptionMax($faker->numberBetween(4,10));
+        $sortie->setNbInscriptionMax($faker->numberBetween(0,10));
         $sortie->setInfosSortie($faker->paragraph());
-//        $sortie->addParticipant($faker->randomElement($participant));
-
-        //boucle pour ajouter des particpants
-        //Le nbr de participant sera entre 1 et le nbr max d'inscrit
-        //init de la variable nbInscrit pour la 1ere entrée
         $nbInscritRandom = $faker->numberBetween(1,$sortie->getNbInscriptionMax());
 
         for ($j = 1; $j <= $nbInscritRandom; $j++) {
-            $sortie->addParticipant($participant = $this->getReference('participant'.rand(1,20)));
+            $sortie->addParticipant($this->getReference('participant'.rand(1,20)));
             //reatribution d'un nbr random pour les boucles suivantes
             $nbInscritRandom=$faker->numberBetween(1,$sortie->getNbInscriptionMax());
         }
 
 
-        $sortie->setOrganisateur($faker->randomElement($participant));
-
-
-        $sortie->setCampus($faker->randomElement($campus));
-        $sortie->setEtat($faker->randomElement($etat));
+        $sortie->setOrganisateur($this->getReference('participant'.rand(1,20)));
+        $sortie->setCampus($this->getReference('campus'.rand(1,3)));
+        $sortie->setEtat($this->getReference('etat'.rand(1,5)));
+        $sortie->setLieu($this->getReference('lieu'.rand(1,10)));
         $manager->persist($sortie);
 
     }
