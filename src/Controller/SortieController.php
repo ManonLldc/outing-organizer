@@ -14,6 +14,7 @@ use App\Service\SortieService;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\Form\Extension\Core\Type\SubmitType;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
@@ -40,20 +41,19 @@ class SortieController extends AbstractController
         $rechercheSortieForm->handleRequest($request);
 
 
-        if($rechercheSortieForm->isSubmitted()){
+        if ($rechercheSortieForm->isSubmitted()) {
 
             $sorties = $sortieRepository->rechercherSortieParFiltre($sortiesRechercher, $this->getUser());
 
 
-
-            return $this->render('sortie/index.html.twig',[
+            return $this->render('sortie/index.html.twig', [
                 'rechercheForm' => $rechercheSortieForm,
                 'sorties' => $sorties,
             ]);
         }
 
 
-        return $this->render('sortie/index.html.twig',[
+        return $this->render('sortie/index.html.twig', [
             'rechercheForm' => $rechercheSortieForm,
         ]);
     }
@@ -62,7 +62,10 @@ class SortieController extends AbstractController
     public function creerSortie(Request $request, EntityManagerInterface $em, EtatRepository $etatRepository): Response
     {
         $sortie = new Sortie();
+
+        // Ajout des valeurs par défaut
         $sortie->setOrganisateur($this->getUser());
+        $sortie->setCampus($this->getUser()->getCampus());
 
         $etatParDefaut = $etatRepository->find(1);
         if ($etatParDefaut) {
@@ -72,10 +75,19 @@ class SortieController extends AbstractController
         $sortieForm->handleRequest($request);
 
         if ($sortieForm->isSubmitted() && $sortieForm->isValid()) {
+
+            if ($sortieForm->get('boutonEnregistrer')->isClicked()) {
+                $sortie->setEtat($etatRepository->findOneBy(['libelle' => 'En création']));
+
+            } elseif ($sortieForm->get('boutonPublier')->isClicked()) {
+                $sortie->setEtat($etatRepository->findOneBy(['libelle' => 'Ouvert']));
+
+            }
+
             $em->persist($sortie);
             $em->flush();
-            $this->addFlash('success','sortie créée !');
-            return $this->redirectToRoute('app_sortie');
+            $this->addFlash('success', 'La sortie a été créée !');
+            return $this->redirectToRoute('app_sorties');
 
         }
 
@@ -84,28 +96,106 @@ class SortieController extends AbstractController
         ]);
     }
 
-        #[Route('/sortie/{id}', name: 'app_sortie_detail',requirements:['id'=>'\d+'], methods: ['GET'])]
+    #[Route('/sortie/{id}', name: 'app_sortie_detail', requirements: ['id' => '\d+'], methods: ['GET'])]
     public function detailSortie(int $id, SortieRepository $sortieRepository): Response
-        {
-            $sortie=$sortieRepository->find($id);
+    {
+        $sortie = $sortieRepository->find($id);
 
-            if(!$sortie){
-                throw $this->createNotFoundException('La sortie n\'existe pas');
-            }
-
-            return $this->render('sortie/details.html.twig', [
-                'sortie' => $sortie,
-            ]);
-
-
+        if (!$sortie) {
+            throw $this->createNotFoundException('La sortie n\'existe pas');
         }
 
-    #[Route('/sortie/{id}/inscription', name: 'app_sortie_inscription',requirements:['id'=>'\d+'], methods: ['GET','POST'])]
-    public function inscription(int $id, SortieRepository $sortieRepository,EntityManagerInterface $em): Response
-    {
-        $sortie=$sortieRepository->find($id);
+        return $this->render('sortie/details.html.twig', [
+            'sortie' => $sortie,
+        ]);
 
-        if(!$sortie){
+
+    }
+
+    /**
+     * Route qui permet de modifier / supprimer un brouillon en cours de création
+     *
+     * @param int $id
+     * @param EntityManagerInterface $em
+     * @param SortieRepository $sortieRepository
+     * @param EtatRepository $etatRepository
+     * @param Request $requeteHTTP
+     * @return Response
+     */
+    #[Route('sortie/modifier/{id}', name: 'app_sortie_modifier', requirements: ['id' => '\d+'], methods: ['GET', 'POST'])]
+    public function modifierSortie(int $id, EntityManagerInterface $em, SortieRepository $sortieRepository, EtatRepository $etatRepository, Request $requeteHTTP): Response
+    {
+        // Si l'id est positif, on recherche la sortie en BDD
+        if ($id > 0) {
+            $sortie = $sortieRepository->find($id);
+
+            // Si la sortie a été trouvée, que son état est 'En création' et que l'utilisateur·ice courant·e est l'organisateur·ice
+            if ($sortie && $sortie->getEtat()->getLibelle() === 'En création' && $sortie->getOrganisateur()->getId() === $this->getUser()->getId()) {
+
+                // On génère le formulaire pré-rempli avec les données de la sortie et on y ajoute un bouton de suppression
+                $formSortie = $this->createForm(SortieType::class, $sortie)
+                    ->add('boutonSuppression', SubmitType::class, [
+                        'label' => 'Supprimer le brouillon',
+                        // On ajoute des attributs HTML
+                        'attr' => [
+                            'class' => 'btn-warning',
+                            'onclick' => 'confirm("Voulez-vous supprimer ce brouillon ?")',
+                        ],
+                    ]);
+
+                // On récupère les infos de la requête et on mappe dans '$sortie'
+                $formSortie->handleRequest($requeteHTTP);
+
+                // Si le formulaire est soumis et a passé la validation
+                if ($formSortie->isSubmitted() && $formSortie->isValid()) {
+
+                    // Si le bouton "Supprimer" a été cliqué, on supprime la sortie en BDD
+                    if ($formSortie->get('boutonSuppression')->isClicked()) {
+
+                        $em->remove($sortie);
+
+                        $this->addFlash('warning', 'La sortie a été annulée !');
+
+                    } else {
+
+                        // Si le bouton "Enregistrer" a été cliqué, on ajoute l'état "En création" et on garde les modifications
+                        if ($formSortie->get('boutonEnregistrer')->isClicked()) {
+                            $sortie->setEtat($etatRepository->findOneBy(['libelle' => 'En création']));
+
+                            $this->addFlash('success', 'La sortie a été mise à jour !');
+
+                            // Si le bouton "Publier" a été cliqué, on ajoute l'état "Ouvert" et on garde les modifications
+                        } elseif ($formSortie->get('boutonPublier')->isClicked()) {
+                            $sortie->setEtat($etatRepository->findOneBy(['libelle' => 'Ouvert']));
+
+                            $this->addFlash('success', 'La sortie a été publiée !');
+
+                        }
+
+                        $em->persist($sortie);
+                    }
+
+                    $em->flush();
+                    return $this->redirectToRoute('app_sorties');
+                }
+
+                // Si le formulaire n'a pas été soumis, ou qu'il y a des erreurs, on retourne le formulaire à la vue
+                return $this->render('sortie/modifier.html.twig', [
+                    'formSortie' => $formSortie,
+                ]);
+            }
+        }
+
+        // Si la sortie n'a pas pu être trouvée ou si la modification n'est pas autorisée, on redirige vers la page de détails
+        return $this->redirectToRoute('app_sorties');
+    }
+
+    #[Route('/sortie/{id}/inscription', name: 'app_sortie_inscription', requirements: ['id' => '\d+'], methods: ['GET', 'POST'])]
+    public function inscription(int $id, SortieRepository $sortieRepository, EntityManagerInterface $em): Response
+    {
+        $sortie = $sortieRepository->find($id);
+
+        if (!$sortie) {
             throw $this->createNotFoundException('La sortie n\'existe pas');
         }
 
