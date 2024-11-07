@@ -11,6 +11,7 @@ use App\Form\SortieType;
 use App\Repository\EtatRepository;
 use App\Security\SortieInscriptionVoter;
 use App\Service\SortieService;
+use Doctrine\ORM\EntityManager;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -31,7 +32,7 @@ class SortieController extends AbstractController
         $this->sortieService = $sortieService;
     }
 
-    #[Route('/sorties', name: 'app_sorties')]
+    #[Route('/', name: 'app_sorties')]
     public function index(Request $request, SortieRepository $sortieRepository, UserInterface $user): Response
     {
         $this->sortieService->mettreAJourEtatSorties();
