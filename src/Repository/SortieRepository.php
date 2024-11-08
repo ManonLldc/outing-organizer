@@ -7,6 +7,7 @@ use App\Entity\Sortie;
 use App\Form\SortieRechercher;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 
+use Doctrine\ORM\Tools\Pagination\Paginator;
 use Doctrine\Persistence\ManagerRegistry;
 use http\Client\Curl\User;
 
@@ -24,6 +25,17 @@ class SortieRepository extends ServiceEntityRepository
 
     //    /**
     //     * @return Sortie[] Returns an array of Sortie objects
+    public function rechercherParCampusUtilisateur(Participant $user): array
+    {
+        $queryBuilder = $this->createQueryBuilder('sortie')
+            ->where('sortie.campus = :campus')
+            ->setParameter('campus', $user->getCampus());
+
+        $query = $queryBuilder->getQuery();
+        return $query->execute();
+
+    }
+
 //https://symfony.com/doc/current/doctrine.html
 
         public function rechercherSortieParFiltre(SortieRechercher $value, Participant $user): array
@@ -75,8 +87,9 @@ class SortieRepository extends ServiceEntityRepository
             }
             if ($value->getPassees()){
                 $queryBuilder
-                    ->andWhere('sortie.passees = :passees')
+                    ->andWhere('sortie.etat = :passees')
                     ->setParameter('passees', true);
+                // TODO tester les sorties passées
             }
 
 

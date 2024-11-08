@@ -43,7 +43,8 @@ class SortieController extends AbstractController
 
         $rechercheSortieForm = $this->createForm(RechercheSortiesType::class, $sortiesRechercher);
         $rechercheSortieForm->handleRequest($request);
-        $allSorties = $sortieRepository->findAll();
+        $sortiesParCampusUtilisateur = $sortieRepository->rechercherParCampusUtilisateur($this->getUser());
+
 
 
         if ($rechercheSortieForm->isSubmitted()) {
@@ -61,7 +62,7 @@ class SortieController extends AbstractController
 
         return $this->render('sortie/index.html.twig', [
             'rechercheForm' => $rechercheSortieForm,
-            'allSorties' => $allSorties,
+            'sortiesParCampusUtilisateur' => $sortiesParCampusUtilisateur,
         ]);
     }
 
