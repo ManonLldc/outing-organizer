@@ -24,7 +24,7 @@ class SortieRepository extends ServiceEntityRepository
 
     //    /**
     //     * @return Sortie[] Returns an array of Sortie objects
-//https://symfony.com/doc/current/doctrine.html
+
 
         public function rechercherSortieParFiltre(SortieRechercher $value, Participant $user): array
         {
