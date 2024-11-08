@@ -10,6 +10,13 @@
     <h3>{{ participant.pseudo }}</h3>
 
 {#    Style sur "p" pour le test style="display: flex; justify-content: center" #}
+
+    {% if participant.image %}
+    <p>
+        <img src="{{ asset('uploads/images/' ~ participant.image) }}" alt="Image de profil" style="max-width: 200px;">
+    </p>
+    {% endif %}
+
     <p>
         <span>Prénom :</span>
         <span>{{ participant.prenom }}</span>
