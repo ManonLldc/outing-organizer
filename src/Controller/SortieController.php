@@ -206,7 +206,7 @@ class SortieController extends AbstractController
 
         //verification des droits d'inscription avec le voter
         if (!$this->isGranted(SortieInscriptionVoter::INSCRIPTION, $sortie)) {
-            $this->addFlash('error', 'Impossible de vous inscrire à cette sortie.');
+            $this->addFlash('danger', 'Impossible de vous inscrire à cette sortie.');
             return $this->redirectToRoute('app_sortie_detail', ['id' => $id]);
         }
 
@@ -221,6 +221,24 @@ class SortieController extends AbstractController
         $this->addFlash('success', 'Vous êtes bien inscrit à la sortie !');
         return $this->redirectToRoute('app_sortie_detail', ['id' => $id]);
     }
+//  Controller pour la suppression des sorties en cours
+    #[Route('/sortie/{id}/supprimer', name: 'app_sortie_supprimer', requirements: ['id' => '\d+'], methods: ['GET'])]
+    public function supprimerSortie(Sortie $sortie, EntityManagerInterface $entityManager,Request $request): Response
+    {
+        if($this->isCsrfTokenValid('supprimer-'.$sortie->getId(),$request->get('token'))) {
 
+            $entityManager->remove($sortie);
+
+            $entityManager->flush();
+
+            $this->addFlash("success", "La sortie a été annulée");
+        }else{
+            $this->addFlash("danger", "Impossible d'annuler la sortie, vous n'avez pas les droits !");
+        }
+
+        return $this->redirectToRoute('app_sorties');
+
+
+    }
 
 }
