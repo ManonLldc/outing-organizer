@@ -4,7 +4,7 @@
 
 {% block body %}
 
-    <h1>Rechercher les sorties</h1>
+    <h1 class="text-center">Rechercher les sorties</h1>
 
     {{ form_start(rechercheForm) }}
     {{ form_widget(rechercheForm) }}
@@ -14,8 +14,20 @@
 
 
     {% if sorties is defined %}
-        <h1>Les sorties :</h1>
         {% for sortie in sorties %}
+
+            <div class="boxSortie">
+                <div class="card">
+                    <div class="card-header">
+                        <p>{{ sortie.nom | upper }}</p>
+                    </div>
+                    <div class="card-body">
+                        <p>Date de debut : {{ sortie.dateHeureDebut |  date('d-m-Y') }}</p>
+                        <p>Campus : {{ sortie.campus.nom }}</p>
+                    </div>
+                </div>
+            </div>
+
             <p>Nom de la sortie : {{ sortie.nom | upper }}</p>
             <p>Date de debut de la sortie : {{ sortie.dateHeureDebut |  date('d-m-Y') }}</p>
             <p>Campus : {{ sortie.campus.nom }}</p>
@@ -33,14 +45,22 @@
 
             </p>
             <hr>
+
         {% endfor %}
-        {% else %}
-            <h1>Les sorties :</h1>
-            {% for sortie in allSorties %}
-                <p>Nom de la sortie : {{ sortie.nom | upper }}</p>
-                <p>Date de debut de la sortie : {{ sortie.dateHeureDebut |  date('d-m-Y') }}</p>
-                <p>Campus : {{ sortie.campus.nom }}</p>
-                <hr>
+    {% else %}
+            {% for sortie in sortiesParCampusUtilisateur %}
+    <div class="boxSortie">
+                <div class="card">
+                    <div class="card-header">
+                        <p>{{ sortie.nom | upper }}</p>
+                    </div>
+
+                    <div class="card-body">
+                        <p>Date de debut : {{ sortie.dateHeureDebut |  date('d-m-Y') }}</p>
+                        <p>Campus : {{ sortie.campus.nom }}</p>
+                    </div>
+                </div>
+    </div>
             {% endfor %}
 
 
