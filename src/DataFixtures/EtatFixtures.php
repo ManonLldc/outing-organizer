@@ -35,6 +35,15 @@ class EtatFixtures extends Fixture
         $this->addReference('etat5', $etat5);
         $manager->persist($etat5);
 
+        $etat6 = new Etat();
+        $etat6->setLibelle('Cloturée');
+        $this->addReference('etat6', $etat6);
+        $manager->persist($etat6);
+
+        $etat7 = new Etat();
+        $etat7->setLibelle('Historisée');
+        $this->addReference('etat7', $etat7);
+        $manager->persist($etat7);
 
         $manager->flush();
     }

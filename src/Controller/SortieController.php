@@ -9,8 +9,11 @@ use App\Form\SortieRechercher;
 use App\Repository\SortieRepository;
 use App\Form\SortieType;
 use App\Repository\EtatRepository;
+use App\Security\SortieDesinscriptionVoter;
 use App\Security\SortieInscriptionVoter;
+use App\Security\SortieModifVoter;
 use App\Service\SortieService;
+use Doctrine\ORM\EntityManager;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -31,7 +34,7 @@ class SortieController extends AbstractController
         $this->sortieService = $sortieService;
     }
 
-    #[Route('/sorties', name: 'app_sorties')]
+    #[Route('/', name: 'app_sorties')]
     public function index(Request $request, SortieRepository $sortieRepository, UserInterface $user): Response
     {
 
@@ -39,6 +42,7 @@ class SortieController extends AbstractController
 
         $rechercheSortieForm = $this->createForm(RechercheSortiesType::class, $sortiesRechercher);
         $rechercheSortieForm->handleRequest($request);
+        $allSorties = $sortieRepository->findAll();
 
 
         if ($rechercheSortieForm->isSubmitted()) {
@@ -49,12 +53,14 @@ class SortieController extends AbstractController
             return $this->render('sortie/index.html.twig', [
                 'rechercheForm' => $rechercheSortieForm,
                 'sorties' => $sorties,
+
             ]);
         }
 
 
         return $this->render('sortie/index.html.twig', [
             'rechercheForm' => $rechercheSortieForm,
+            'allSorties' => $allSorties,
         ]);
     }
 
@@ -129,8 +135,8 @@ class SortieController extends AbstractController
         if ($id > 0) {
             $sortie = $sortieRepository->find($id);
 
-            // Si la sortie a été trouvée, que son état est 'En création' et que l'utilisateur·ice courant·e est l'organisateur·ice
-            if ($sortie && $sortie->getEtat()->getLibelle() === 'En création' && $sortie->getOrganisateur()->getId() === $this->getUser()->getId()) {
+            //si correspond aux contraintes du voter
+            if (($this->isGranted(SortieModifVoter::MODIFIER, $sortie))) {
 
                 // On génère le formulaire pré-rempli avec les données de la sortie et on y ajoute un bouton de suppression
                 $formSortie = $this->createForm(SortieType::class, $sortie)
@@ -199,24 +205,69 @@ class SortieController extends AbstractController
             throw $this->createNotFoundException('La sortie n\'existe pas');
         }
 
+        // Si l'utilisateur est autorisé à s'inscrire à la sortie
+        if ($this->isGranted(SortieInscriptionVoter::INSCRIPTION, $sortie)) {
+            $participant = $this->getUser();
+            $sortie->addParticipant($participant);
 
-        //verification des droits d'inscription avec le voter
-        if (!$this->isGranted(SortieInscriptionVoter::INSCRIPTION, $sortie)) {
+            $em->persist($sortie);
+            $em->flush();
+
+            $this->addFlash('success', 'Vous êtes bien inscrit à la sortie !');
+        } else {
+            // Si l'utilisateur n'a pas les droits, on affiche un message d'erreur
             $this->addFlash('error', 'Impossible de vous inscrire à cette sortie.');
-            return $this->redirectToRoute('app_sortie_detail', ['id' => $id]);
         }
 
-        //si autisorisé à voter, on ajoute le participant
-        $participantInscrit=$this->getUser();
-        $sortie->addParticipant($participantInscrit);
-
-
-        $em->persist($sortie);
-        $em->flush();
-
-        $this->addFlash('success', 'Vous êtes bien inscrit à la sortie !');
+        //redirection
         return $this->redirectToRoute('app_sortie_detail', ['id' => $id]);
     }
 
+
+    #[Route('/sortie/{id}/desinscription', name: 'app_sortie_desinscription', requirements: ['id' => '\d+'], methods: ['GET', 'POST'])]
+    public function desinscription(int $id, SortieRepository $sortieRepository, EntityManagerInterface $em): Response
+    {
+        $sortie = $sortieRepository->find($id);
+
+        if (!$sortie) {
+            throw $this->createNotFoundException('La sortie n\'existe pas');
+        }
+
+        // Si l'utilisateur est autorisé à se désinscrire de la sortie
+        if ($this->isGranted(SortieDesinscriptionVoter::DESINSCRIPTION, $sortie)) {
+            $participant = $this->getUser();
+            $sortie->removeParticipant($participant);
+
+            $em->persist($sortie);
+            $em->flush();
+
+            $this->addFlash('success', 'Vous êtes bien désinscrit de la sortie !');
+        } else {
+            // Si l'utilisateur n'a pas les droits, on affiche un message d'erreur
+            $this->addFlash('error', 'Impossible de vous désinscrire de cette sortie.');
+        }
+
+        //redirection
+        return $this->redirectToRoute('app_sortie_detail', ['id' => $id]);
+    }
+//  Controller pour la suppression des sorties en cours
+    #[Route('/sortie/{id}/supprimer', name: 'app_sortie_supprimer', requirements: ['id' => '\d+'], methods: ['GET'])]
+    public function supprimerSortie(Sortie $sortie, EntityManagerInterface $entityManager,Request $request): Response
+    {
+        if($this->isCsrfTokenValid('supprimer-'.$sortie->getId(),$request->get('token'))) {
+
+            $entityManager->remove($sortie);
+
+            $entityManager->flush();
+
+            $this->addFlash("success", "La sortie a été annulée");
+        }else{
+            $this->addFlash("danger", "Impossible d'annuler la sortie, vous n'avez pas les droits !");
+        }
+
+        return $this->redirectToRoute('app_sorties');
+
+
+    }
 
 }
