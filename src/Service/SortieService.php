@@ -61,7 +61,6 @@ class SortieService
             if ($sortie->getDateLimiteInscription() > $sortie->getDateHeureDebut()) {
 
                 $sortie->setDateLimiteInscription($sortie->getDateHeureDebut());
-                dump($sortie);
                 $this->em->persist($sortie);
             }
 
@@ -72,21 +71,18 @@ class SortieService
                 if (date_add($dateDuJour, \DateInterval::createFromDateString('1 month')) >= $sortie->getDateHeureDebut()) {
 
                     $sortie->setEtat($etatHistorisee);
-                    dump($sortie);
                     $this->em->persist($sortie);
 
                 // Sinon, si l'activité est terminée, mais depuis moins d'un mois → l'état passe à 'Passée'
                 } elseif ($dateDuJour >= date_add($sortie->getDateHeureDebut(), \DateInterval::createFromDateString("$dureeInt"))) {
 
                     $sortie->setEtat($etatPassee);
-                    dump($sortie);
                     $this->em->persist($sortie);
 
                 // Sinon → l'activité est en cours
                 } else {
 
                     $sortie->setEtat($etatEnCours);
-                    dump($sortie);
                     $this->em->persist($sortie);
                 }
 
@@ -101,7 +97,6 @@ class SortieService
                 || $dateDuJour >= $sortie->getDateLimiteInscription()) {
 
                 $sortie->setEtat($etatCloturee);
-                dump($sortie);
                 $this->em->persist($sortie);
 
             // Sinon si l'état est 'Cloturée' ET le nombre de participants max n'est pas atteint ET que la date limite d'inscription n'est pas dépassée
@@ -111,7 +106,6 @@ class SortieService
                 && $dateDuJour < $sortie->getDateLimiteInscription()) {
 
                 $sortie->setEtat($etatOuvert);
-                dump($sortie);
                 $this->em->persist($sortie);
             }
         }
