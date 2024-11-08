@@ -12,7 +12,14 @@
     {{ form_start(formUtilisateur) }}
 
     {#    Contenu du formulaire #}
-    {{ form_widget(formUtilisateur) }}
+
+    {{ form_row(formUtilisateur.pseudo) }}
+    {{ form_row(formUtilisateur.prenom) }}
+    {{ form_row(formUtilisateur.nom) }}
+    {{ form_row(formUtilisateur.telephone) }}
+    {{ form_row(formUtilisateur.mail) }}
+    {{ form_row(formUtilisateur.image) }}
+
 
     {#    Fin de la balise form #}
     {{ form_end(formUtilisateur) }}
