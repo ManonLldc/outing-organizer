@@ -2,16 +2,21 @@
 
 namespace App\Controller;
 
+use App\Entity\Participant;
 use App\Form\ParticipantType;
 use App\Repository\ParticipantRepository;
+use App\Service\FileUploader;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Exception\ORMException;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
+use Symfony\Component\HttpFoundation\File\Exception\FileException;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\String\Slugger\SluggerInterface;
 
 #[Route('/participant', name: 'participant_')]
 class ParticipantController extends AbstractController
@@ -55,7 +60,9 @@ class ParticipantController extends AbstractController
      * @return Response|RedirectResponse
      */
     #[Route('/edition', name: 'modifier', methods: ['GET', 'POST'])]
-    public function modifierProfil(Request $requeteHTTP, EntityManagerInterface $em, UserPasswordHasherInterface $userPasswordHasher): Response|RedirectResponse
+    public function modifierProfil(Request $requeteHTTP, EntityManagerInterface $em, UserPasswordHasherInterface $userPasswordHasher, SluggerInterface $slugger,
+                                   #[Autowire('%kernel.project_dir%/public/uploads/images')] string $imagesDirectory
+    ): Response|RedirectResponse
     {
         // Si l'utilisateur·ice n'est pas connecté·e, on redirige vers la page de login
         if (!$this->getUser()) {
@@ -72,6 +79,30 @@ class ParticipantController extends AbstractController
         $formUtilisateur->handleRequest($requeteHTTP);
 
         if ($formUtilisateur->isSubmitted() && $formUtilisateur->isValid()) {
+
+
+            //traitement de l'image
+            $imageFile = $formUtilisateur->get('image')->getData();
+            //si une image a été récupérée
+            if ($imageFile) {
+
+                $originalFileName = pathinfo($imageFile->getClientOriginalName(), PATHINFO_FILENAME);
+
+                // On retire les caractères spéciaux
+                $safeFileName = $slugger->slug($originalFileName);
+
+                // On ajoute un identifiant unique au nom du fichier
+                $safeFileName .= '-' . uniqid() . '.' . $imageFile->guessExtension();
+
+
+                try {
+                    $imageFile->move($imagesDirectory, $safeFileName);
+                    $utilisateur->setImage($safeFileName);
+
+                } catch (FileException $e) {
+                    $e->getMessage();
+                }
+            }
 
             // On récupère la valeur du champ 'MotDePasseClair'
             $motDePasseClair = $formUtilisateur->get('MotDePasseClair')->getData();
@@ -104,9 +135,10 @@ class ParticipantController extends AbstractController
             }
         }
 
-        // Si le formulaire n'a pas été soumis, ou qu'il y a des erreurs, on retourne le formulaire à la vue
-        return $this->render('participant/modifier.html.twig', [
-            'formUtilisateur' => $formUtilisateur,
-        ]);
+            // Si le formulaire n'a pas été soumis, ou qu'il y a des erreurs, on retourne le formulaire à la vue
+            return $this->render('participant/modifier.html.twig', [
+                'formUtilisateur' => $formUtilisateur,
+            ]);
+        }
+
     }
-}
