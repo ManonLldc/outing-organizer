@@ -53,7 +53,7 @@ class SortieService
 
         $dateDuJour = new \DateTime();
 
-        // TODO tester si ça marche : persist($sortie) utilisé plusieurs fois, toutes les sorties seront-elles mises à jour ?
+//         TODO tester si ça marche : persist($sortie) utilisé plusieurs fois, toutes les sorties seront-elles mises à jour ?
         foreach ($sorties as $sortie) {
             $dureeInt = $sortie->getDuree();
 
