@@ -43,7 +43,7 @@ class ParticipantController extends AbstractController
 
                 // Si la personne n'a pas été trouvée, on ajoute un message d'erreur
             } else {
-                $this->addFlash('error', 'Cette personne n\'a pas été trouvée, désolé');
+                $this->addFlash('danger', 'Cette personne n\'a pas été trouvée, désolé');
             }
         }
 
@@ -131,8 +131,7 @@ class ParticipantController extends AbstractController
 
             } catch (ORMException $e) {
                 dump($e->getMessage());
-                $this->addFlash('error', 'Désolé, une erreur s\'est produite :/'());
-
+                $this->addFlash('danger', 'Désolé, une erreur s\'est produite :/'());
             }
         }
 
@@ -143,6 +142,3 @@ class ParticipantController extends AbstractController
         }
 
     }
-
-
-
