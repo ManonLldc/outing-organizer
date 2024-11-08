@@ -87,8 +87,9 @@ class SortieRepository extends ServiceEntityRepository
             }
             if ($value->getPassees()){
                 $queryBuilder
-                    ->andWhere('sortie.passees = :passees')
+                    ->andWhere('sortie.etat = :passees')
                     ->setParameter('passees', true);
+                // TODO tester les sorties passées
             }
 
 
