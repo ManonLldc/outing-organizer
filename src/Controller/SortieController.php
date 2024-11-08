@@ -129,9 +129,7 @@ class SortieController extends AbstractController
      * @return Response
      */
     #[Route('sortie/modifier/{id}', name: 'app_sortie_modifier', requirements: ['id' => '\d+'], methods: ['GET', 'POST'])]
-    public function modifierSortie(int $id, EntityManagerInterface $em, SortieRepository $sortieRepository, EtatRepository $etatRepository, Request $requeteHTTP,
-                                   SluggerInterface $slugger,
-                                   #[Autowire('%kernel.project_dir%/public/uploads/images')] string $image): Response
+    public function modifierSortie(int $id, EntityManagerInterface $em, SortieRepository $sortieRepository, EtatRepository $etatRepository, Request $requeteHTTP): Response
     {
         // Si l'id est positif, on recherche la sortie en BDD
         if ($id > 0) {
@@ -157,8 +155,6 @@ class SortieController extends AbstractController
                 // Si le formulaire est soumis et a passé la validation
                 if ($formSortie->isSubmitted() && $formSortie->isValid()) {
 
-                    //telechargement de l'image
-                    $image
                     // Si le bouton "Supprimer" a été cliqué, on supprime la sortie en BDD
                     if ($formSortie->get('boutonSuppression')->isClicked()) {
 
