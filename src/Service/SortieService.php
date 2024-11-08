@@ -12,29 +12,29 @@ class SortieService
 {
 
 
-    public function inscrireParticipant(Sortie $sortie,Participant $participant, EntityManagerInterface $em,SortieRepository $sortieRepository): bool
-    {
-        //participant déjà inscrit
-        if($sortie->getParticipants()->contains($participant)){
-            return false;
-        }
-
-        //sortie complete
-           if ($sortie->getParticipants()->count() >= $sortie->getNbInscriptionMax()) {
-            return false;
-          }
-
-        //inscription passée
-           if (new \DateTime() > $sortie->getDateLimiteInscription()) {
-             return false;
-         }
-
-        $sortie->addParticipant($participant);
-
-        $em->persist($sortie);
-        $em->flush();
-
-        return true;
-    }
+//    public function inscrireParticipant(Sortie $sortie,Participant $participant, EntityManagerInterface $em,SortieRepository $sortieRepository): bool
+//    {
+//        //participant déjà inscrit
+//        if($sortie->getParticipants()->contains($participant)){
+//            return false;
+//        }
+//
+//        //sortie complete
+//           if ($sortie->getParticipants()->count() >= $sortie->getNbInscriptionMax()) {
+//            return false;
+//          }
+//
+//        //inscription passée
+//           if (new \DateTime() > $sortie->getDateLimiteInscription()) {
+//             return false;
+//         }
+//
+//        $sortie->addParticipant($participant);
+//
+//        $em->persist($sortie);
+//        $em->flush();
+//
+//        return true;
+//    }
 
 }
