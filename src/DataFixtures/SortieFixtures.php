@@ -19,7 +19,7 @@ class SortieFixtures extends Fixture implements DependentFixtureInterface
 
         // 'P2M' signifie que l'on parle d'une période (P) de deux mois (2M)
         // À noter que pour les valeurs en dessous du jour, il faut ajouter (T) pour Time [ex : 'P1YT5M' pour 1 an et 5 minutes]
-        $Intervale2Mois = new \DateInterval('P2M');
+        $Interval2Mois = new \DateInterval('P2M');
 
         for ($i = 1; $i <= 50; $i++) {
 
