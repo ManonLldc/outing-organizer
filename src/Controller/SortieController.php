@@ -35,20 +35,13 @@ class SortieController extends AbstractController
     public function index(Request $request, SortieRepository $sortieRepository, UserInterface $user): Response
     {
         $this->sortieService->mettreAJourEtatSorties();
-        //refactor
 
         $sortiesRechercher = new SortieRechercher();
+        $sortiesRechercher->setCampus($user->getCampus());
 
         $rechercheSortieForm = $this->createForm(RechercheSortiesType::class, $sortiesRechercher);
         $rechercheSortieForm->handleRequest($request);
 
-        if(!$rechercheSortieForm->isSubmitted()){
-            //Si la sortieRechercher n'est pas submit
-            //préremplir la recherche avec le campus de l'utilisateur
-            $sortiesRechercher->setCampus($user->getCampus());
-            // ainsi que les sortie non passées
-            $sortiesRechercher->setPassees(false);
-        }
         $sorties = $sortieRepository->rechercherSortieParFiltre($sortiesRechercher, $this->getUser());
 
             return $this->render('sortie/index.html.twig', [

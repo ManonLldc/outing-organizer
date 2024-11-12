@@ -46,8 +46,8 @@ class SortieRepository extends ServiceEntityRepository
 
             if ($value->getCampus()){
                 $queryBuilder
-                    ->andWhere('campus.nom LIKE :campus')
-                    ->setParameter('campus', $value->getCampus()->getNom());
+                    ->andWhere('campus = :campus')
+                    ->setParameter('campus', $value->getCampus());
             }
             if ($value->getNom()) {
                 $queryBuilder
