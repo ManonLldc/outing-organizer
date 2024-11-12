@@ -5,9 +5,50 @@
 {% endblock %}
 
 {% block body %}
-    <h1>Créer une sortie</h1>
+    <h1 class="text-center">Créer une sortie</h1>
     <div>
-        {{ form(sortieForm)}}
+        {#    Début de la balise form #}
+        {{ form_start(sortieForm) }}
+
+
+        <div class="container">
+            <div class="row">
+                <div class="col-12 col-md-6 mb-3">
+                {{ form_row(sortieForm.nom) }}
+                </div>
+                <div class="col-12 col-md-6 mb-3">
+                {{ form_row(sortieForm.dateHeureDebut) }}
+                </div>
+                <div class="col-12 col-md-6 mb-3">
+                {{ form_row(sortieForm.dateLimiteInscription) }}
+                </div>
+                <div class="col-12 col-md-6 mb-3">
+                {{ form_row(sortieForm.nbInscriptionMax) }}
+                </div>
+                <div class="col-12 col-md-6 mb-3">
+                {{ form_row(sortieForm.duree) }}
+                </div>
+                <div class="col-12 col-md-6 mb-3">
+                {{ form_row(sortieForm.infosSortie) }}
+                </div>
+                <div class="col-12 col-md-6 mb-3">
+                {{ form_row(sortieForm.campus) }}
+                </div>
+                <div class="col-12 col-md-6 mb-3">
+                {{ form_row(sortieForm.lieu) }}
+                </div>
+            </div>
+
+            <div class="d-flex justify-content-end mt-4">
+                {{ form_widget(sortieForm.boutonEnregistrer, {'attr': {'class': 'btn btn-primary me-2'}}) }}
+                {{ form_widget(sortieForm.boutonPublier, {'attr': {'class': 'btn btn-success me-2'}}) }}
+                {{ form_widget(sortieForm.boutonReinitialiser, {'attr': {'class': 'btn btn-secondary'}}) }}
+            </div>
+
+        </div>
+
+        {#    Fin de la balise form #}
+        {{ form_end(sortieForm) }}
     </div>
 {% endblock %}
 
