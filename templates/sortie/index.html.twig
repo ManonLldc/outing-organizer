@@ -34,6 +34,9 @@
                         {% if is_granted('MODIFIER', sortie) %}
                         <a class="btn btn-outline-warning" href="{{ path('app_sortie_modifier', {'id':sortie.id}) }}">Modifier</a>
                         {% endif %}
+                        {% if is_granted('ANNULER', sortie) %}
+                            <a class="btn btn-outline-warning" href="{{ path('app_sortie_supprimer', {'id':sortie.id}) }}">Annuler</a>
+                        {% endif %}
                     </div>
                 </div>
             </div>
