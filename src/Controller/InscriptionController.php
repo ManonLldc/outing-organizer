@@ -5,9 +5,7 @@ namespace App\Controller;
 
 use App\Repository\SortieRepository;
 
-use App\Security\SortieDesinscriptionVoter;
 use App\Security\SortieVoter;
-use App\Service\SortieService;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
@@ -16,15 +14,6 @@ use Symfony\Component\Routing\Attribute\Route;
 #[Route('/sortie', name: 'app_sortie_')]
 class InscriptionController extends AbstractController
 {
-
-    //injection de dépendance
-    private SortieService $sortieService;
-
-    public function __construct(SortieService $sortieService)
-    {
-        $this->sortieService = $sortieService;
-    }
-
     #[Route('/{id}/inscription', name: 'inscription', requirements: ['id' => '\d+'], methods: ['GET', 'POST'])]
     public function inscription(int $id, SortieRepository $sortieRepository, EntityManagerInterface $em): Response
     {
