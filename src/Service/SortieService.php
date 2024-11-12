@@ -57,7 +57,6 @@ class SortieService
         $dateDuJour = new \DateTime('now');
 
         foreach ($sorties as $sortie) {
-            $nom = $sortie->getNom();
             $dureeInt = $sortie->getDuree();
 
             // Si la date de limite d'inscription est supérieure à la date de début, alors la date limite d'inscription est fixée à la date de début
