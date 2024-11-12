@@ -51,7 +51,7 @@
            title="Inscription">S'inscrire</a>
         {% endif %}
 
-            <a href="{{ path('app_sortie_supprimer', {'id':sortie.id,'token':csrf_token('supprimer-'~sortie.id)}) }}"
+            <a href="{{ path('app_sortie_supprimer', {'id':sortie.id,'token':csrf_token('supprimer'~sortie.id)}) }}"
            class="btn btn-danger mt-2 mb-2"
            title="Suppression">Annuler</a>
 

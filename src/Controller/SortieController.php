@@ -254,7 +254,7 @@ class SortieController extends AbstractController
     }
 //  Controller pour la suppression des sorties en cours
     #[Route('/sortie/{id}/supprimer', name: 'app_sortie_supprimer', requirements: ['id' => '\d+'], methods: ['GET','POST'])]
-    public function supprimerSortie(Sortie $sortie, EntityManagerInterface $entityManager,Request $request): Response
+    public function supprimerSortie(Sortie $sortie, EtatRepository $etat ,EntityManagerInterface $entityManager,Request $request): Response
     {
 
         $formAnnulationSortie = $this->createForm(AnnulationSortieType::class, $sortie);
@@ -262,7 +262,10 @@ class SortieController extends AbstractController
 
         if ($formAnnulationSortie->isSubmitted()) {
 
-                $entityManager->remove($sortie);
+              $sortie->setEtat($etat->findOneBy(['libelle' => 'Annulée']));
+
+                $sortie->setInfosSortie($sortie->getInfosSortie());
+                $entityManager->persist($sortie);
                 $entityManager->flush();
                 $this->addFlash("success", "La sortie a été annulée");
 
