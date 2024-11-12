@@ -25,11 +25,13 @@ class SortieRepository extends ServiceEntityRepository
 
     //    /**
     //     * @return Sortie[] Returns an array of Sortie objects
-    public function rechercherParCampusUtilisateur(Participant $user): array
+    public function rechercherParUtilisateur(Participant $user): array
     {
         $queryBuilder = $this->createQueryBuilder('sortie')
-            ->where('sortie.campus = :campus')
-            ->setParameter('campus', $user->getCampus());
+            ->join('sortie.participants', 'participants')
+            ->where('participants = :user')
+            ->setParameter('user', $user)
+            ->orderBy('sortie.dateHeureDebut', 'DESC');
 
         $query = $queryBuilder->getQuery();
         return $query->execute();
@@ -41,8 +43,10 @@ class SortieRepository extends ServiceEntityRepository
         public function rechercherSortieParFiltre(SortieRechercher $value, Participant $user): array
         {
             $queryBuilder = $this->createQueryBuilder('sortie')
-                ->leftJoin('sortie.campus','campus')
-                ->leftJoin('sortie.etat','etat');
+                ->innerJoin('sortie.campus','campus')
+                ->join('sortie.etat','etat')
+                ->join('sortie.participants','participants');
+
 
             if ($value->getCampus()){
                 $queryBuilder
