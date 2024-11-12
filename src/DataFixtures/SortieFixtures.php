@@ -57,7 +57,7 @@ class SortieFixtures extends Fixture implements DependentFixtureInterface
             if ($i === 2) {
                 $nbInscritRandom = 0;
             } else {
-                $nbInscritRandom = $faker->numberBetween(0, $sortie->getNbInscriptionMax());
+                $nbInscritRandom = $faker->numberBetween(2, $sortie->getNbInscriptionMax());
             }
 
             for ($j = 1; $j <= $nbInscritRandom; $j++) {

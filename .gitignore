@@ -1,3 +1,5 @@
+###> Pas les script windows
+*.bat
 
 ###> symfony/framework-bundle ###
 /.env.local
