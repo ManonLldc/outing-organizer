@@ -6,7 +6,7 @@ namespace App\Controller;
 use App\Repository\SortieRepository;
 
 use App\Security\SortieDesinscriptionVoter;
-use App\Security\SortieInscriptionVoter;
+use App\Security\SortieVoter;
 use App\Service\SortieService;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -35,7 +35,7 @@ class InscriptionController extends AbstractController
         }
 
         // Si l'utilisateur est autorisé à s'inscrire à la sortie
-        if ($this->isGranted(SortieInscriptionVoter::INSCRIPTION, $sortie)) {
+        if ($this->isGranted(SortieVoter::INSCRIPTION, $sortie)) {
             $participant = $this->getUser();
             $sortie->addParticipant($participant);
 
@@ -63,7 +63,7 @@ class InscriptionController extends AbstractController
         }
 
         // Si l'utilisateur est autorisé à se désinscrire de la sortie
-        if ($this->isGranted(SortieDesinscriptionVoter::DESINSCRIPTION, $sortie)) {
+        if ($this->isGranted(SortieVoter::DESINSCRIPTION, $sortie)) {
             $participant = $this->getUser();
             $sortie->removeParticipant($participant);
 

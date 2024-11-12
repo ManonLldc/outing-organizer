@@ -9,7 +9,7 @@ use App\Form\SortieRechercher;
 use App\Repository\SortieRepository;
 use App\Form\SortieType;
 use App\Repository\EtatRepository;
-use App\Security\SortieModifVoter;
+use App\Security\SortieVoter;
 use App\Service\SortieService;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -133,7 +133,7 @@ class SortieController extends AbstractController
             $sortie = $sortieRepository->find($id);
 
             //si correspond aux contraintes du voter
-            if (($this->isGranted(SortieModifVoter::MODIFIER, $sortie))) {
+            if (($this->isGranted(SortieVoter::MODIFIER, $sortie))) {
 
                 // On génère le formulaire pré-rempli avec les données de la sortie et on y ajoute un bouton de suppression
                 $formSortie = $this->createForm(SortieType::class, $sortie)
