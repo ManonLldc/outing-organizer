@@ -35,6 +35,13 @@
         <div class="col-12 col-md-6 mb-3">
             {{ form_row(formSortie.lieu) }}
         </div>
+
+        <div class="d-flex justify-content-end mt-4">
+            {{ form_widget(formSortie.boutonEnregistrer, {'attr': {'class': 'btn btn-primary me-2'}}) }}
+            {{ form_widget(formSortie.boutonPublier, {'attr': {'class': 'btn btn-success me-2'}}) }}
+            {{ form_widget(formSortie.boutonReinitialiser, {'attr': {'class': 'btn btn-secondary me-2'}}) }}
+            {{ form_widget(formSortie.boutonSuppression, {'attr': {'class': 'btn btn-danger'}}) }}
+        </div>
     </div>
 
     {#    Fin de la balise form #}
