@@ -24,19 +24,16 @@ class RechercheSortiesType extends AbstractType
                 'required' => false,
                 'class'=> Campus::class,
                 'choice_label' => 'nom',
-                'attr' => [
-                    'class' => 'input-recherche',
+                'placeholder' => 'Tous'
 
-                ],
 
             ])
             ->add('nom', TextType::class, [
-                'label' => 'Le nom de la sortie contient : ',
+                'label' => 'Le nom contient : ',
                 'required' => false,
-                'attr' => [
-                    'class' => 'input-recherche',
 
-                ],
+
+
 
             ])
 

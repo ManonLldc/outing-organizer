@@ -4,19 +4,22 @@
 
 {% block body %}
 
-    <h1 class="text-center">Rechercher les sorties</h1>
+    <h2 class="titre-formulaire-recherche">Rechercher les sorties</h2>
 
 
     {{ form_start(rechercheForm) }}
+    <div class="input-recherche-sortie">
     {{ form_widget(rechercheForm) }}
 
         <button class="btn btn-primary" type="submit">Rechercher</button>
+    </div>
     {{ form_end(rechercheForm) }}
 
     {% if sorties is defined %}
+        <div class="boxSorties">
         {% for sortie in sorties %}
+            <div class="sortie">
 
-            <div class="boxSortie">
                 <div class="card">
                     <div class="card-header">
                         <p>{{ sortie.nom | upper }}</p>
@@ -24,7 +27,7 @@
                     </div>
                     <div class="card-body">
                         <p>Nombre de participants : {{ sortie.participants |length }}/{{ sortie.nbInscriptionMax}}</p>
-                        <p>Date de debut : {{ sortie.dateHeureDebut |  date('d-m-Y') }}</p>
+                        <p>Date : {{ sortie.dateHeureDebut |  date('d-m-Y') }}</p>
                         <p>Campus : {{ sortie.campus.nom }}</p>
                         <a class="btn btn-secondary" href="{{ path('app_sortie_detail', {'id':sortie.id}) }}">Afficher</a>
                         {% if is_granted('INSCRIPTION', sortie) %}
@@ -45,6 +48,7 @@
 
 
         {% endfor %}
+        </div>
 
 
 
