@@ -3,8 +3,10 @@
 namespace App\Tests;
 
 use App\Entity\Etat;
+use App\Entity\Participant;
 use App\Entity\Sortie;
 use App\Service\SortieServiceBouchon;
+use Doctrine\Common\Collections\ArrayCollection;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 
 class SortieServiceBouchonTest extends KernelTestCase
@@ -53,10 +55,16 @@ class SortieServiceBouchonTest extends KernelTestCase
         $container = static::getContainer();
         $sortieServiceBouchon = $container->get(SortieServiceBouchon::class);
 
+        /*
+         * (!$sortie->getDateHeureDebut() || !$sortie->getDateLimiteInscription() || !$sortie->getDuree()
+            || !$sortie->getParticipants() || !$sortie->getNbInscriptionMax() || !$sortie->getEtat())
+         */
         $s1 = new Sortie();
         $s1->setNom("TestH1")
             ->setDateHeureDebut(new \DateTimeImmutable('- 1 month'))
             ->setDateLimiteInscription(new \DateTimeImmutable('- 2 months'))
+            ->setDuree(5)
+            ->setNbInscriptionMax(2)
             ->setEtat(new Etat());
 
         $sortieServiceBouchon->testMettreAJourEtatSortie($s1);
@@ -73,8 +81,9 @@ class SortieServiceBouchonTest extends KernelTestCase
         $s2 = new Sortie();
         $s2->setNom("TestP1")
             ->setDateHeureDebut(new \DateTimeImmutable('- 1 day'))
-            ->setDuree(60)
             ->setDateLimiteInscription(new \DateTimeImmutable('- 1 month'))
+            ->setDuree(60)
+            ->setNbInscriptionMax(2)
             ->setEtat(new Etat());
 
         $sortieServiceBouchon->testMettreAJourEtatSortie($s2);
@@ -91,8 +100,9 @@ class SortieServiceBouchonTest extends KernelTestCase
         $s3 = new Sortie();
         $s3->setNom("TestEnCours1")
             ->setDateHeureDebut(new \DateTimeImmutable('- 2 hour'))
-            ->setDuree(200)
             ->setDateLimiteInscription(new \DateTimeImmutable('- 1 month'))
+            ->setDuree(200)
+            ->setNbInscriptionMax(2)
             ->setEtat(new Etat());
 
         $sortieServiceBouchon->testMettreAJourEtatSortie($s3);
@@ -106,15 +116,16 @@ class SortieServiceBouchonTest extends KernelTestCase
         $container = static::getContainer();
         $sortieServiceBouchon = $container->get(SortieServiceBouchon::class);
 
-        $e1 = new Etat();
-        $e1->setLibelle('vfdf');
+        $e2 = new Etat();
+        $e2->setLibelle('vfdf');
 
         $s4 = new Sortie();
         $s4->setNom("TestEnCréa1")
             ->setDateHeureDebut(new \DateTimeImmutable('+ 2 months'))
-            ->setDuree(60)
             ->setDateLimiteInscription(new \DateTimeImmutable('+ 1 month'))
-            ->setEtat(new Etat());
+            ->setDuree(60)
+            ->setNbInscriptionMax(2)
+            ->setEtat($e2);
 
         $sortieServiceBouchon->testMettreAJourEtatSortie($s4);
 
@@ -127,19 +138,74 @@ class SortieServiceBouchonTest extends KernelTestCase
         $container = static::getContainer();
         $sortieServiceBouchon = $container->get(SortieServiceBouchon::class);
 
-        $e1 = new Etat();
-        $e1->setLibelle('vfdf');
+        $e3 = new Etat();
+        $e3->setLibelle('En création');
 
-        $s4 = new Sortie();
-        $s4->setNom("TestEnCréa1")
+        $p1 = new Participant();
+
+        $s5 = new Sortie();
+        $s5->setNom("TestEnCréaVersOuvert")
             ->setDateHeureDebut(new \DateTimeImmutable('+ 2 months'))
-            ->setDuree(60)
             ->setDateLimiteInscription(new \DateTimeImmutable('+ 1 month'))
-            ->setEtat(new Etat());
+            ->setDuree(60)
+            ->setNbInscriptionMax(2)
+            ->addParticipant($p1)
+            ->setEtat($e3);
 
-        $sortieServiceBouchon->testMettreAJourEtatSortie($s4);
+        $sortieServiceBouchon->testMettreAJourEtatSortie($s5);
 
-        $this->assertTrue($s4->getEtat()->getLibelle() === 'En création');
+        $this->assertTrue($s5->getEtat()->getLibelle() === 'Ouvert');
+    }
+
+    public function testEtatOuvertVersEtatClotureeSiParticipantsMaxAtteint(): void
+    {
+        self::bootKernel();
+        $container = static::getContainer();
+        $sortieServiceBouchon = $container->get(SortieServiceBouchon::class);
+
+        $e4 = new Etat();
+        $e4->setLibelle('Ouvert');
+
+        $p2 = new Participant();
+        $p3 = new Participant();
+
+        $s6 = new Sortie();
+        $s6->setNom("TestOuvertVersCloturee")
+            ->setDateHeureDebut(new \DateTimeImmutable('+ 2 months'))
+            ->setDateLimiteInscription(new \DateTimeImmutable('+ 1 month'))
+            ->setDuree(60)
+            ->setNbInscriptionMax(2)
+            ->addParticipant($p2)
+            ->addParticipant($p3)
+            ->setEtat($e4);
+
+        $sortieServiceBouchon->testMettreAJourEtatSortie($s6);
+
+        $this->assertTrue($s6->getEtat()->getLibelle() === 'Cloturée');
+    }
+
+    public function testEtatOuvertVersEtatClotureeSiDateInscriptionDepassee(): void
+    {
+        self::bootKernel();
+        $container = static::getContainer();
+        $sortieServiceBouchon = $container->get(SortieServiceBouchon::class);
+
+        $e5 = new Etat();
+        $e5->setLibelle('Ouvert');
+
+        $s7 = new Sortie();
+        $s7->setNom("TestOuvertVersCloturee2")
+            ->setDateHeureDebut(new \DateTimeImmutable('+ 2 weeks'))
+            ->setDateLimiteInscription(new \DateTimeImmutable('- 2 days'))
+            ->setDuree(60)
+            ->setNbInscriptionMax(2)
+            ->setEtat($e5);
+
+        var_dump($s7);
+
+        $sortieServiceBouchon->testMettreAJourEtatSortie($s7);
+
+        $this->assertTrue($s7->getEtat()->getLibelle() === 'Cloturée');
     }
 
 }
