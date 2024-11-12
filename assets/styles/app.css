@@ -3,13 +3,31 @@ body {
     margin: 2vw;
 
 }
-.boxSortie{
+/*Style pour la page Accueil avec les recherches de sorties*/
+.boxSorties{
+    display: flex;
+    flex-flow: row wrap;
     text-align: center;
-    margin-left: 5vw;
-    margin-right: 5vw;
-    margin-top: 2vw;
-    margin-bottom: 2vw;
+    width: 100vw;
+}
+.sortie{
+    margin: 1vw;
+    width: 45vw;
 }
 h1 {
     margin-top: 20px;
 }
+#recherche_sorties{
+    width: 20vw;
+    display: flex;
+    flex-flow: row wrap;
+}
+.input-recherche-sortie{
+    margin: 1vw;
+}
+.titre-formulaire-recherche{
+    margin-top: 2vw;
+}
+
+
+

@@ -31,13 +31,14 @@ class SortieController extends AbstractController
         $this->sortieService = $sortieService;
     }
 
-    #[Route('/', name: 'app_sorties')]
+    #[Route('/', name: 'app_sorties', methods: ['GET','POST'])]
     public function index(Request $request, SortieRepository $sortieRepository, UserInterface $user): Response
     {
         $this->sortieService->mettreAJourEtatSorties();
 
         $sortiesRechercher = new SortieRechercher();
         $sortiesRechercher->setCampus($user->getCampus());
+
 
         $rechercheSortieForm = $this->createForm(RechercheSortiesType::class, $sortiesRechercher);
         $rechercheSortieForm->handleRequest($request);
@@ -49,7 +50,6 @@ class SortieController extends AbstractController
                 'sorties' => $sorties,
 
             ]);
-
     }
 
     #[Route('/sortie/creer', name: 'app_sortie_creer', methods: ['GET', 'POST'])]
@@ -218,6 +218,14 @@ class SortieController extends AbstractController
 
         return $this->redirectToRoute('app_sorties');
     }
+    #[Route('/mesProchainesSorties', name: 'mes-sorties', methods: ['GET','POST'])]
+    public function mesProchainesSorties(SortieRepository $sortieRepository, UserInterface $user): Response
+    {
+        $sorties = $sortieRepository->rechercherParUtilisateur($user);
 
+        return $this->render('sortie/mes-sorties.html.twig', [
+            'sorties'=>$sorties
+        ]);
+    }
 
 }
