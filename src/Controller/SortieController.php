@@ -144,7 +144,7 @@ class SortieController extends AbstractController
             return $this->redirectToRoute('app_sorties');
         }
 
-        return $this->render('sortie/creer.html.twig', [
+        return $this->render('sortie/creer-modifier.html.twig', [
             'sortieForm' => $sortieForm,
         ]);
     }
