@@ -201,24 +201,31 @@ class SortieController extends AbstractController
     public function supprimerSortie(Sortie $sortie, EtatRepository $etat ,EntityManagerInterface $entityManager,Request $request): Response
     {
 
-        $formAnnulationSortie = $this->createForm(AnnulationSortieType::class, $sortie);
-        $formAnnulationSortie->handleRequest($request);
+        if (($this->isGranted(SortieVoter::ANNULER, $sortie))) {
+            $formAnnulationSortie = $this->createForm(AnnulationSortieType::class, $sortie);
+            $formAnnulationSortie->handleRequest($request);
 
-        if ($formAnnulationSortie->isSubmitted()) {
+            if ($formAnnulationSortie->isSubmitted()) {
 
-              $sortie->setEtat($etat->findOneBy(['libelle' => 'Annulée']));
+                $sortie->setEtat($etat->findOneBy(['libelle' => 'Annulée']));
 
                 $sortie->setInfosSortie($sortie->getInfosSortie());
                 $entityManager->persist($sortie);
                 $entityManager->flush();
                 $this->addFlash("success", "La sortie a été annulée");
 
-            return $this->redirectToRoute('app_sorties');
-        }
-        return $this->render('sortie/annulation.html.twig', [
-            'formAnnulationSortie'=>$formAnnulationSortie
-        ]);
+                return $this->redirectToRoute('app_sorties');
+            }
 
+
+            return $this->render('sortie/annulation.html.twig', [
+                'formAnnulationSortie' => $formAnnulationSortie
+            ]);
+
+        }
+
+        return $this->redirectToRoute('app_sorties');
     }
+
 
 }

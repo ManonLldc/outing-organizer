@@ -50,9 +50,17 @@
                    title="Inscription">S'inscrire</a>
             {% endif %}
 
-            <a href="{{ path('app_sortie_supprimer', {'id':sortie.id,'token':csrf_token('supprimer'~sortie.id)}) }}"
+            {% if is_granted('MODIFIER', sortie) %}
+                <a href="{{ path('app_sortie_modifier', {'id':sortie.id}) }}"
+                   class="btn btn-secondary mt-2 mb-2"
+                   title="Modifier">Modifier</a>
+            {% endif %}
+
+            {% if is_granted('ANNULER', sortie) %}
+            <a href="{{ path('app_sortie_supprimer', {'id':sortie.id}) }}"
            class="btn btn-danger mt-2 mb-2"
-           title="Suppression">Annuler</a>
+           title="Annuler">Annuler</a>
+            {% endif %}
 
             {% if is_granted('DESINSCRIPTION', sortie) %}
                 <a href="{{ path('app_sortie_desinscription', {'id':sortie.id}) }}"
