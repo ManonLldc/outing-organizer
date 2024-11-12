@@ -35,32 +35,28 @@ class SortieController extends AbstractController
     public function index(Request $request, SortieRepository $sortieRepository, UserInterface $user): Response
     {
         $this->sortieService->mettreAJourEtatSorties();
+        //refactor
 
         $sortiesRechercher = new SortieRechercher();
 
         $rechercheSortieForm = $this->createForm(RechercheSortiesType::class, $sortiesRechercher);
         $rechercheSortieForm->handleRequest($request);
-        $sortiesParCampusUtilisateur = $sortieRepository->rechercherParCampusUtilisateur($this->getUser());
 
-
-
-        if ($rechercheSortieForm->isSubmitted()) {
-
-            $sorties = $sortieRepository->rechercherSortieParFiltre($sortiesRechercher, $this->getUser());
-
+        if(!$rechercheSortieForm->isSubmitted()){
+            //Si la sortieRechercher n'est pas submit
+            //préremplir la recherche avec le campus de l'utilisateur
+            $sortiesRechercher->setCampus($user->getCampus());
+            // ainsi que les sortie non passées
+            $sortiesRechercher->setPassees(false);
+        }
+        $sorties = $sortieRepository->rechercherSortieParFiltre($sortiesRechercher, $this->getUser());
 
             return $this->render('sortie/index.html.twig', [
                 'rechercheForm' => $rechercheSortieForm,
                 'sorties' => $sorties,
 
             ]);
-        }
 
-
-        return $this->render('sortie/index.html.twig', [
-            'rechercheForm' => $rechercheSortieForm,
-            'sortiesParCampusUtilisateur' => $sortiesParCampusUtilisateur,
-        ]);
     }
 
     #[Route('/sortie/creer', name: 'app_sortie_creer', methods: ['GET', 'POST'])]

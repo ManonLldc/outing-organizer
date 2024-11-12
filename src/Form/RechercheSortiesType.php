@@ -20,17 +20,15 @@ class RechercheSortiesType extends AbstractType
     {
         $builder
             ->add('campus', EntityType::class, [
-            'label' => 'Campus : ',
+                'label' => 'Campus : ',
                 'required' => false,
                 'class'=> Campus::class,
                 'choice_label' => 'nom',
-
 
             ])
             ->add('nom', TextType::class, [
                 'label' => 'Le nom de la sortie contient : ',
                 'required' => false,
-
 
             ])
 
