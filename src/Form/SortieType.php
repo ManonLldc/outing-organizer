@@ -35,7 +35,7 @@ class SortieType extends AbstractType
                 'widget' => 'single_text',
                 'required' => false,
             ])
-            ->add('nbInscriptionMax', TextType::class, [
+            ->add('nbInscriptionMax', IntegerType::class, [
                 'label' => 'Nombre de places : ',
                 'required' => false,
             ])
