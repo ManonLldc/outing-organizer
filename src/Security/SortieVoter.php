@@ -17,6 +17,7 @@ class SortieVoter extends Voter
     public const INSCRIPTION = "INSCRIPTION";
     public const DESINSCRIPTION = "DESINSCRIPTION";
     public const MODIFIER = "MODIFIER";
+    public const ANNULER = "ANNULER";
 
     private $authorizationChecker;
 
@@ -28,7 +29,7 @@ class SortieVoter extends Voter
     protected function supports(string $attribute, mixed $subject): bool
     {
         //ce voter ne s'applique que pour l'inscription, la désinscription, la modification, sur l'entité sortie.
-        return in_array($attribute, [self::INSCRIPTION, self::DESINSCRIPTION, self::MODIFIER]) && $subject instanceof Sortie;
+        return in_array($attribute, [self::INSCRIPTION, self::DESINSCRIPTION, self::MODIFIER,self::ANNULER]) && $subject instanceof Sortie;
     }
 
     protected function voteOnAttribute(string $attribute, mixed $subject, TokenInterface $token): bool
@@ -84,6 +85,19 @@ class SortieVoter extends Voter
 
                 if ($sortie->getOrganisateur()->getId() !== $participant->getId()) {
                     return false;// Vérifie que l'utilisateur connecté est l'organisateur de la sortie
+                }
+
+                return true;
+
+            case self::ANNULER:
+                // Validation pour l'annulation de la sortie
+
+                if ($sortie->getOrganisateur()->getId() !== $participant->getId()) {
+                    return false;// Vérifie que l'utilisateur connecté est l'organisateur de la sortie
+                }
+
+                if (new \DateTime() > $sortie->getDateHeureDebut()) {
+                    return false; // Date de debut d'activité commencée
                 }
 
                 return true;
