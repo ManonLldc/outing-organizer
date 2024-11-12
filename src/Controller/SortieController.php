@@ -73,18 +73,17 @@ class SortieController extends AbstractController
             // Ajout des valeurs par défaut
             $sortie->setOrganisateur($this->getUser());
             $sortie->setCampus($this->getUser()->getCampus());
-            $sortie->setEtat($etatRepository->findOneBy(['libelle' => 'En création']));
 
             // Création du formulaire vide
             $sortieForm = $this->createForm(SortieType::class, $sortie)
+                // Astuce crado pour que le bouton ne soit pas affiché (problèmes d'affichage si géré dans Twig)
                 ->add('boutonSuppression', SubmitType::class, [
                     'label' => 'Supprimer le brouillon',
                     // On ajoute des attributs HTML
                     'attr' => [
-                        // Technique de gruge pour que le bouton ne soit pas affiché (problèmes d'affichage si géré dans Twig)
                         'hidden' => true,
                         'class' => 'btn-warning',
-                        'onclick' => 'confirm("Voulez-vous supprimer ce brouillon ?")',
+                        'onclick' => 'return confirm("Voulez-vous supprimer ce brouillon ?")',
                     ],
                 ]);
 
@@ -93,7 +92,7 @@ class SortieController extends AbstractController
 
             $sortie = $sortieRepository->find($id);
 
-            // Si ça ne correspond pas aux contraintes du Voter, on redirige vers la page d'acceuil
+            // Si ça ne correspond pas aux contraintes du Voter, on redirige vers la page d'accueil
             if ((!$this->isGranted(SortieVoter::MODIFIER, $sortie))) {
 
                 return $this->redirectToRoute('app_sorties');
@@ -103,27 +102,44 @@ class SortieController extends AbstractController
             $sortieForm = $this->createForm(SortieType::class, $sortie)
                 ->add('boutonSuppression', SubmitType::class, [
                     'label' => 'Supprimer le brouillon',
-                    // On ajoute des attributs HTML
                     'attr' => [
                         'class' => 'btn-warning',
-                        'onclick' => 'confirm("Voulez-vous supprimer ce brouillon ?")',
+                        'onclick' => 'return confirm("Voulez-vous supprimer ce brouillon ?")',
                     ],
                 ]);
         }
 
         $sortieForm->handleRequest($request);
 
+        // Si le formulaire est soumis et a passé la validation
         if ($sortieForm->isSubmitted() && $sortieForm->isValid()) {
 
-            if ($sortieForm->get('boutonEnregistrer')->isClicked()) {
-                $this->addFlash('success', 'Le brouillon a été enregistré !');
+            // Si le bouton "Supprimer" a été cliqué, on supprime la sortie en BDD
+            if ($sortieForm->get('boutonSuppression')->isClicked()) {
 
-            } elseif ($sortieForm->get('boutonPublier')->isClicked()) {
-                $sortie->setEtat($etatRepository->findOneBy(['libelle' => 'Ouvert']));
-                $this->addFlash('success', 'La sortie a été créée !');
+                $em->remove($sortie);
+
+                $this->addFlash('warning', 'Le brouillon a été supprimé !');
+
+            } else {
+
+                // Si le bouton "Enregistrer" a été cliqué, on ajoute l'état "En création" et on garde les modifications
+                if ($sortieForm->get('boutonEnregistrer')->isClicked()) {
+                    $sortie->setEtat($etatRepository->findOneBy(['libelle' => 'En création']));
+
+                    $this->addFlash('success', 'Le brouillon a été enregistré !');
+
+                    // Si le bouton "Publier" a été cliqué, on ajoute l'état "Ouvert" et on garde les modifications
+                } elseif ($sortieForm->get('boutonPublier')->isClicked()) {
+                    $sortie->setEtat($etatRepository->findOneBy(['libelle' => 'Ouvert']));
+
+                    $this->addFlash('success', 'La sortie a été publiée !');
+
+                }
+
+                $em->persist($sortie);
             }
 
-            $em->persist($sortie);
             $em->flush();
             return $this->redirectToRoute('app_sorties');
         }
