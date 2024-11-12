@@ -14,8 +14,9 @@ body {
     margin: 1vw;
     width: 45vw;
 }
-h1 {
-    margin-top: 20px;
+
+header {
+    margin-bottom: 20px;
 }
 #recherche_sorties{
     width: 20vw;
