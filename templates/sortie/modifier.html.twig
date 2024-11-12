@@ -3,13 +3,39 @@
 {% block title %}Modification de votre sortie{% endblock %}
 
 {% block body %}
-    <h2>Mon profil</h2>
+    <h1>Ma sortie</h1>
 
     {#    Début de la balise form #}
     {{ form_start(formSortie) }}
 
-    {#    Contenu du formulaire #}
-    {{ form_widget(formSortie) }}
+
+<div class="container">
+    <div class="row">
+        <div class="col-12 col-md-6 mb-3">
+            {{ form_row(formSortie.nom) }}
+        </div>
+        <div class="col-12 col-md-6 mb-3">
+            {{ form_row(formSortie.dateHeureDebut) }}
+        </div>
+        <div class="col-12 col-md-6 mb-3">
+            {{ form_row(formSortie.dateLimiteInscription) }}
+        </div>
+        <div class="col-12 col-md-6 mb-3">
+            {{ form_row(formSortie.nbInscriptionMax) }}
+        </div>
+        <div class="col-12 col-md-6 mb-3">
+            {{ form_row(formSortie.duree) }}
+        </div>
+        <div class="col-12 col-md-6 mb-3">
+            {{ form_row(formSortie.infosSortie) }}
+        </div>
+        <div class="col-12 col-md-6 mb-3">
+            {{ form_row(formSortie.campus) }}
+        </div>
+        <div class="col-12 col-md-6 mb-3">
+            {{ form_row(formSortie.lieu) }}
+        </div>
+    </div>
 
     {#    Fin de la balise form #}
     {{ form_end(formSortie) }}

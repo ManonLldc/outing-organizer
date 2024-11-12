@@ -62,7 +62,7 @@
                     {% if app.user %}
                         {# Idées de lien de navbar pour plus tard #}
                         <li class="nav-item">
-                            <a class="nav-link" href="{{ path('participant_modifier') }}">Modifier mon profil</a>
+                            <a class="nav-link" href="{{ path('participant_détails', {'id':app.user.id}) }}">Mon profil</a>
                         </li>
 
                         <li class="nav-item">

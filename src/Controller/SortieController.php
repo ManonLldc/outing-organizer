@@ -34,7 +34,7 @@ class SortieController extends AbstractController
     #[Route('/', name: 'app_sorties')]
     public function index(Request $request, SortieRepository $sortieRepository, UserInterface $user): Response
     {
-        $this->sortieService->mettreAJourEtatSorties();
+       // $this->sortieService->mettreAJourEtatSorties();
 
         $sortiesRechercher = new SortieRechercher();
         $sortiesRechercher->setCampus($user->getCampus());
@@ -60,7 +60,7 @@ class SortieController extends AbstractController
         // Ajout des valeurs par défaut
         $sortie->setOrganisateur($this->getUser());
         $sortie->setCampus($this->getUser()->getCampus());
-        $sortie->addParticipant($this->getUser());
+
 
         $etatParDefaut = $etatRepository->find(1);
         if ($etatParDefaut) {
@@ -76,6 +76,7 @@ class SortieController extends AbstractController
 
             } elseif ($sortieForm->get('boutonPublier')->isClicked()) {
                 $sortie->setEtat($etatRepository->findOneBy(['libelle' => 'Ouvert']));
+                $sortie->addParticipant($this->getUser());
 
             }
 
@@ -162,6 +163,7 @@ class SortieController extends AbstractController
                             // Si le bouton "Publier" a été cliqué, on ajoute l'état "Ouvert" et on garde les modifications
                         } elseif ($formSortie->get('boutonPublier')->isClicked()) {
                             $sortie->setEtat($etatRepository->findOneBy(['libelle' => 'Ouvert']));
+                            $sortie->addParticipant($this->getUser());
 
                             $this->addFlash('success', 'La sortie a été publiée !');
 
