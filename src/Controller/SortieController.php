@@ -67,6 +67,7 @@ class SortieController extends AbstractController
         // Ajout des valeurs par défaut
         $sortie->setOrganisateur($this->getUser());
         $sortie->setCampus($this->getUser()->getCampus());
+        $sortie->addParticipant($this->getUser());
 
         $etatParDefaut = $etatRepository->find(1);
         if ($etatParDefaut) {
