@@ -37,6 +37,7 @@ class SortieController extends AbstractController
     #[Route('/', name: 'app_sorties')]
     public function index(Request $request, SortieRepository $sortieRepository, UserInterface $user): Response
     {
+        $this->sortieService->mettreAJourEtatSorties();
 
         $sortiesRechercher = new SortieRechercher();
 
