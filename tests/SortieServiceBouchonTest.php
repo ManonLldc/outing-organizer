@@ -33,6 +33,20 @@ class SortieServiceBouchonTest extends KernelTestCase
         $this->assertEquals($sAvant, $s0);
     }
 
+    public function testAttributsManquants(): void
+    {
+        self::bootKernel();
+        $container = static::getContainer();
+        $sortieServiceBouchon = $container->get(SortieServiceBouchon::class);
+
+        $s01 = new Sortie();
+        $s01->setNom("TestAttributsManquants1");
+
+        $sortieServiceBouchon->testMettreAJourEtatSortie($s01);
+
+        $this->assertTrue($s01->getEtat()->getLibelle() === 'En création');
+    }
+
     public function testMajVersEtatHistorisee(): void
     {
         self::bootKernel();
