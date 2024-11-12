@@ -33,19 +33,18 @@ class Sortie
     #[Assert\NotBlank(message: 'Veuillez renseigner un nom', groups: ['enregistrement', 'publication'])]
     private ?string $nom = null;
 
-    #[ORM\Column(type: Types::DATETIME_MUTABLE, nullable: true)]
+    #[ORM\Column(type: Types::DATETIME_IMMUTABLE, nullable: true)]
     #[Assert\NotBlank(message: 'Veuillez renseigner une date de début de la sortie', groups: ['publication'])]
-    private ?\DateTimeInterface $dateHeureDebut = null;
+    private ?\DateTimeImmutable $dateHeureDebut = null;
 
     #[ORM\Column(nullable: true)]
     #[Assert\NotBlank(message: 'Veuillez renseigner la durée de la sortie', groups: ['publication'])]
     #[Assert\Positive(message: 'la durée doit être supérieure à 0.', groups: ['publication'])]
     private ?int $duree = null;
 
-    #[ORM\Column(type: Types::DATETIME_MUTABLE, nullable: true)]
+    #[ORM\Column(type: Types::DATETIME_IMMUTABLE, nullable: true)]
     #[Assert\NotBlank(message: 'Veuillez renseigner une date limite d\'inscription', groups: ['publication'])]
-
-    private ?\DateTimeInterface $dateLimiteInscription = null;
+    private ?\DateTimeImmutable $dateLimiteInscription = null;
 
 
     #[ORM\Column(nullable: true)]
@@ -103,12 +102,12 @@ class Sortie
         return $this;
     }
 
-    public function getDateHeureDebut(): ?\DateTimeInterface
+    public function getDateHeureDebut(): ?\DateTimeImmutable
     {
         return $this->dateHeureDebut;
     }
 
-    public function setDateHeureDebut(?\DateTimeInterface $dateHeureDebut): static
+    public function setDateHeureDebut(?\DateTimeImmutable $dateHeureDebut): static
     {
         $this->dateHeureDebut = $dateHeureDebut;
 
@@ -127,12 +126,12 @@ class Sortie
         return $this;
     }
 
-    public function getDateLimiteInscription(): ?\DateTimeInterface
+    public function getDateLimiteInscription(): ?\DateTimeImmutable
     {
         return $this->dateLimiteInscription;
     }
 
-    public function setDateLimiteInscription(?\DateTimeInterface $dateLimiteInscription): static
+    public function setDateLimiteInscription(?\DateTimeImmutable $dateLimiteInscription): static
     {
         $this->dateLimiteInscription = $dateLimiteInscription;
 
