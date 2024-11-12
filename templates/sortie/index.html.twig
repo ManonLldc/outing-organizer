@@ -6,12 +6,12 @@
 
     <h1 class="text-center">Rechercher les sorties</h1>
 
+
     {{ form_start(rechercheForm) }}
     {{ form_widget(rechercheForm) }}
+
         <button class="btn btn-primary" type="submit">Rechercher</button>
     {{ form_end(rechercheForm) }}
-
-
 
     {% if sorties is defined %}
         {% for sortie in sorties %}
@@ -20,8 +20,10 @@
                 <div class="card">
                     <div class="card-header">
                         <p>{{ sortie.nom | upper }}</p>
+                        <p>Etat : {{ sortie.etat.libelle }}</p>
                     </div>
                     <div class="card-body">
+                        <p>Nombre de participants : {{ sortie.participants |length }}/{{ sortie.nbInscriptionMax}}</p>
                         <p>Date de debut : {{ sortie.dateHeureDebut |  date('d-m-Y') }}</p>
                         <p>Campus : {{ sortie.campus.nom }}</p>
                         <a class="btn btn-secondary" href="{{ path('app_sortie_detail', {'id':sortie.id}) }}">Afficher</a>
