@@ -24,11 +24,19 @@ class RechercheSortiesType extends AbstractType
                 'required' => false,
                 'class'=> Campus::class,
                 'choice_label' => 'nom',
+                'attr' => [
+                    'class' => 'input-recherche',
+
+                ],
 
             ])
             ->add('nom', TextType::class, [
                 'label' => 'Le nom de la sortie contient : ',
                 'required' => false,
+                'attr' => [
+                    'class' => 'input-recherche',
+
+                ],
 
             ])
 
@@ -36,6 +44,10 @@ class RechercheSortiesType extends AbstractType
                 'label'=>'Entre ',
                 'required' => false,
                 'widget' => 'single_text',
+                'attr' => [
+                    'class' => 'input-recherche',
+
+                ],
 
             ])
 
@@ -43,6 +55,10 @@ class RechercheSortiesType extends AbstractType
                 'label'=>'et ',
                 'required' => false,
                 'widget' => 'single_text',
+                'attr' => [
+                    'class' => 'input-recherche',
+
+                ],
             ])
             ->add('organisateur', CheckboxType::class, [
                 'label' => 'Sorties dont je suis l\'organisateu/trice',
