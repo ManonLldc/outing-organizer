@@ -23,7 +23,7 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Core\User\UserInterface;
 
-class SortieController extends AbstractController
+class InscriptionController extends AbstractController
 {
 
     //injection de dépendance
@@ -45,11 +45,9 @@ class SortieController extends AbstractController
         $sortiesParCampusUtilisateur = $sortieRepository->rechercherParCampusUtilisateur($this->getUser());
 
 
-
         if ($rechercheSortieForm->isSubmitted()) {
 
             $sorties = $sortieRepository->rechercherSortieParFiltre($sortiesRechercher, $this->getUser());
-
 
             return $this->render('sortie/index.html.twig', [
                 'rechercheForm' => $rechercheSortieForm,
@@ -57,7 +55,6 @@ class SortieController extends AbstractController
 
             ]);
         }
-
 
         return $this->render('sortie/index.html.twig', [
             'rechercheForm' => $rechercheSortieForm,
@@ -252,23 +249,23 @@ class SortieController extends AbstractController
         return $this->redirectToRoute('app_sortie_detail', ['id' => $id]);
     }
 //  Controller pour la suppression des sorties en cours
-    #[Route('/sortie/{id}/supprimer', name: 'app_sortie_supprimer', requirements: ['id' => '\d+'], methods: ['GET'])]
-    public function supprimerSortie(Sortie $sortie, EntityManagerInterface $entityManager,Request $request): Response
-    {
-        if($this->isCsrfTokenValid('supprimer-'.$sortie->getId(),$request->get('token'))) {
-
-            $entityManager->remove($sortie);
-
-            $entityManager->flush();
-
-            $this->addFlash("success", "La sortie a été annulée");
-        }else{
-            $this->addFlash("danger", "Impossible d'annuler la sortie, vous n'avez pas les droits !");
-        }
-
-        return $this->redirectToRoute('app_sorties');
-
-
-    }
+//    #[Route('/sortie/{id}/supprimer', name: 'app_sortie_supprimer', requirements: ['id' => '\d+'], methods: ['GET'])]
+//    public function supprimerSortie(Sortie $sortie, EntityManagerInterface $entityManager,Request $request): Response
+//    {
+//        if($this->isCsrfTokenValid('supprimer-'.$sortie->getId(),$request->get('token'))) {
+//
+//            $entityManager->remove($sortie);
+//
+//            $entityManager->flush();
+//
+//            $this->addFlash("success", "La sortie a été annulée");
+//        }else{
+//            $this->addFlash("danger", "Impossible d'annuler la sortie, vous n'avez pas les droits !");
+//        }
+//
+//        return $this->redirectToRoute('app_sorties');
+//
+//
+//    }
 
 }

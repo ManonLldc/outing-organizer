@@ -44,27 +44,20 @@ class SortieRepository extends ServiceEntityRepository
                 ->leftJoin('sortie.campus','campus')
                 ->leftJoin('sortie.etat','etat');
 
-
-
-
             if ($value->getCampus()){
                 $queryBuilder
                     ->andWhere('campus.nom LIKE :campus')
                     ->setParameter('campus', $value->getCampus()->getNom());
             }
-
-
             if ($value->getNom()) {
                 $queryBuilder
                     ->andWhere('sortie.nom LIKE :nom')
                     ->setParameter('nom', '%' . $value->getNom() . '%');
-
             }
             if ($value->getDateDebutRecherche()) {
                 $queryBuilder
                     ->andWhere('sortie.dateHeureDebut >= :dateDebut')
                     ->setParameter('dateDebut', $value->getDateDebutRecherche());
-
             }
             if ($value->getDateFinRecherche()) {
                 $queryBuilder
@@ -90,12 +83,9 @@ class SortieRepository extends ServiceEntityRepository
                 $queryBuilder
                     ->andWhere('etat.libelle LIKE :etat')
                     ->setParameter('etat', "Passée");
-
             }
 
-
             $queryBuilder->orderBy('sortie.dateHeureDebut', 'DESC');
-
             $query = $queryBuilder->getQuery();
             return $query->execute();
 

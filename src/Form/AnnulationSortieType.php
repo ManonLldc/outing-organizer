@@ -27,26 +27,11 @@ class AnnulationSortieType extends AbstractType
                 'disabled' => true,
 
             ])
-//            ->add('duree', TextType::class, [
-//                'disabled' => true,
-//            ])
-//            ->add('dateLimiteInscription', null, [
-//                'widget' => 'single_text',
-//
-//            ])
-//            ->add('nbInscriptionMax')
+
             ->add('infosSortie',TextareaType::class, [
                 'label' => 'Motif',
             ])
-//            ->add('participants', EntityType::class, [
-//                'class' => Participant::class,
-//                'choice_label' => 'id',
-//                'multiple' => true,
-//            ])
-//            ->add('organisateur', EntityType::class, [
-//                'class' => Participant::class,
-//                'choice_label' => 'id',
-//            ])
+
             ->add('campus', EntityType::class, [
                 'class' => Campus::class,
                 'choice_label' => 'id',
@@ -57,11 +42,7 @@ class AnnulationSortieType extends AbstractType
                 'choice_label' => 'id',
                 'disabled' => true,
             ])
-//            ->add('etat', EntityType::class, [
-//                'class' => Etat::class,
-//                'choice_label' => 'id',
-//            ])
-        ;
+;
     }
 
     public function configureOptions(OptionsResolver $resolver): void
