@@ -4,6 +4,7 @@ namespace App\Controller;
 
 
 use App\Entity\Sortie;
+use App\Form\AnnulationSortieType;
 use App\Form\RechercheSortiesType;
 use App\Form\SortieRechercher;
 use App\Repository\SortieRepository;
@@ -253,22 +254,27 @@ class SortieController extends AbstractController
         return $this->redirectToRoute('app_sortie_detail', ['id' => $id]);
     }
 //  Controller pour la suppression des sorties en cours
-    #[Route('/sortie/{id}/supprimer', name: 'app_sortie_supprimer', requirements: ['id' => '\d+'], methods: ['GET'])]
-    public function supprimerSortie(Sortie $sortie, EntityManagerInterface $entityManager,Request $request): Response
+    #[Route('/sortie/{id}/supprimer', name: 'app_sortie_supprimer', requirements: ['id' => '\d+'], methods: ['GET','POST'])]
+    public function supprimerSortie(Sortie $sortie, EtatRepository $etat ,EntityManagerInterface $entityManager,Request $request): Response
     {
-        if($this->isCsrfTokenValid('supprimer-'.$sortie->getId(),$request->get('token'))) {
 
-            $entityManager->remove($sortie);
+        $formAnnulationSortie = $this->createForm(AnnulationSortieType::class, $sortie);
+        $formAnnulationSortie->handleRequest($request);
 
-            $entityManager->flush();
+        if ($formAnnulationSortie->isSubmitted()) {
 
-            $this->addFlash("success", "La sortie a été annulée");
-        }else{
-            $this->addFlash("danger", "Impossible d'annuler la sortie, vous n'avez pas les droits !");
+              $sortie->setEtat($etat->findOneBy(['libelle' => 'Annulée']));
+
+                $sortie->setInfosSortie($sortie->getInfosSortie());
+                $entityManager->persist($sortie);
+                $entityManager->flush();
+                $this->addFlash("success", "La sortie a été annulée");
+
+            return $this->redirectToRoute('app_sorties');
         }
-
-        return $this->redirectToRoute('app_sorties');
-
+        return $this->render('sortie/annulation.html.twig', [
+            'formAnnulationSortie'=>$formAnnulationSortie
+        ]);
 
     }
 

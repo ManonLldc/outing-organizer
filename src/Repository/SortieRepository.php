@@ -41,7 +41,8 @@ class SortieRepository extends ServiceEntityRepository
         public function rechercherSortieParFiltre(SortieRechercher $value, Participant $user): array
         {
             $queryBuilder = $this->createQueryBuilder('sortie')
-                ->leftJoin('sortie.campus','campus');
+                ->leftJoin('sortie.campus','campus')
+                ->leftJoin('sortie.etat','etat');
 
 
 
@@ -87,9 +88,9 @@ class SortieRepository extends ServiceEntityRepository
             }
             if ($value->getPassees()){
                 $queryBuilder
-                    ->andWhere('sortie.etat = :passees')
-                    ->setParameter('passees', true);
-                // TODO tester les sorties passées
+                    ->andWhere('etat.libelle LIKE :etat')
+                    ->setParameter('etat', "Passée");
+
             }
 
 
