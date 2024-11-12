@@ -6,60 +6,60 @@
 
 {% block body %}
 
-    <h2>{{ sortie.nom }}</h2>
+    <div class="container my-4">
+        <h1 class="text-center mb-4">{{ sortie.nom }}</h1>
 
-    <div>
-        <p>Date et heure de la sortie : {{ sortie.dateHeureDebut | date('Y-m-d H:i')}}</p>
-        <p>Date limite d'inscription : {{ sortie.dateLimiteInscription | date('Y-m-d H:i')}}</p>
-        <p>Nombre de places : {{ sortie.nbInscriptionMax}}</p>
-        <p>Durée : {{ sortie.duree}} minutes</p>
-        <p>Description et infos : {{ sortie.infosSortie}} </p>
-        <p>Campus : {{ sortie.campus.nom }}</p>
-        <p>Lieu: {{ sortie.lieu.nom }}</p>
-        <p>Rue: {{ sortie.lieu.rue }}</p>
-        <p>Latitude : {{ sortie.lieu.latitude }}</p>
-        <p>Longitude : {{ sortie.lieu.longitude }}</p>
+        <div class="card p-3 mb-4">
+            <p><strong>Date et heure de la sortie :</strong> {{ sortie.dateHeureDebut | date('Y-m-d H:i') }}</p>
+            <p><strong>Date limite d'inscription :</strong> {{ sortie.dateLimiteInscription | date('Y-m-d H:i') }}</p>
+            <p><strong>Nombre de places :</strong> {{ sortie.nbInscriptionMax }}</p>
+            <p><strong>Durée :</strong> {{ sortie.duree }} minutes</p>
+            <p><strong>Description et infos :</strong> {{ sortie.infosSortie }}</p>
+            <p><strong>Campus :</strong> {{ sortie.campus.nom }}</p>
+            <p><strong>Lieu :</strong> {{ sortie.lieu.nom }}</p>
+            <p><strong>Rue :</strong> {{ sortie.lieu.rue }}</p>
+            <p><strong>Latitude :</strong> {{ sortie.lieu.latitude }}</p>
+            <p><strong>Longitude :</strong> {{ sortie.lieu.longitude }}</p>
+            <p><strong>Organisateur :</strong> {{ sortie.organisateur.nom }}</p>
+        </div>
 
-    </div>
-
-
-    <div>
-        <h3>Liste des participants inscrits : </h3>
-        <table>
-
-            <thead>
+        <div class="card p-3 mb-4">
+            <h3 class="text-center">Liste des participants inscrits</h3>
+            <table class="table table-striped table-hover mt-3">
+                <thead class="table-dark">
                 <tr>
-                    <th>Pseudo</th>
-                    <th>Nom</th>
+                    <th scope="col">Pseudo</th>
+                    <th scope="col">Nom</th>
                 </tr>
-            </thead>
-            <tbody>
-            {% for participant in sortie.participants %}
-                <tr>
-                    <td>{{ participant.pseudo }}</td>
-                    <td>{{ participant.nom }}</td>
-                </tr>
-            </tbody>
-            {% endfor %}
-        </table>
-    </div>
+                </thead>
+                <tbody>
+                {% for participant in sortie.participants %}
+                    <tr>
+                        <td>{{ participant.pseudo }}</td>
+                        <td>{{ participant.nom }}</td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
 
-    <div>
-        {% if is_granted('INSCRIPTION', sortie) %}
-        <a href="{{ path('app_sortie_inscription', {'id':sortie.id}) }}"
-           class="btn btn-secondary mt-2 mb-2"
-           title="Inscription">S'inscrire</a>
-        {% endif %}
+        <div class="d-flex justify-content-end gap-2">
+            {% if is_granted('INSCRIPTION', sortie) %}
+                <a href="{{ path('app_sortie_inscription', {'id':sortie.id}) }}"
+                   class="btn btn-secondary"
+                   title="Inscription">S'inscrire</a>
+            {% endif %}
 
             <a href="{{ path('app_sortie_supprimer', {'id':sortie.id,'token':csrf_token('supprimer'~sortie.id)}) }}"
            class="btn btn-danger mt-2 mb-2"
            title="Suppression">Annuler</a>
 
-        {% if is_granted('DESINSCRIPTION', sortie) %}
-            <a href="{{ path('app_sortie_desinscription', {'id':sortie.id}) }}"
-               class="btn btn-secondary mt-2 mb-2"
-               title="Inscription">Se désinscrire</a>
-        {% endif %}
+            {% if is_granted('DESINSCRIPTION', sortie) %}
+                <a href="{{ path('app_sortie_desinscription', {'id':sortie.id}) }}"
+                   class="btn btn-secondary"
+                   title="Désinscription">Se désinscrire</a>
+            {% endif %}
+        </div>
     </div>
 
 {% endblock %}
