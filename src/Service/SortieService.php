@@ -6,7 +6,6 @@ use App\Repository\EtatRepository;
 use App\Repository\SortieRepository;
 use Doctrine\ORM\EntityManagerInterface;
 
-
 class SortieService
 {
     private SortieRepository $sortieRepository;
@@ -25,9 +24,15 @@ class SortieService
      */
     public function mettreAJourEtatSorties(): void
     {
-        // On récupère toutes les sorties et tout les états
-        // TODO : Factoriser avec la route "app_sorties" ?
-        $sorties = $this->sortieRepository->findAll();
+        $queryBuilder = $this->sortieRepository->createQueryBuilder('sortie')
+            ->innerJoin('sortie.etat', 'etat')
+            ->innerJoin('sortie.participants', 'participants')
+            ->addSelect('etat', 'participants');
+
+        $query = $queryBuilder->getQuery();
+        $sorties = $query->execute();
+
+//        // On récupère toutes les sorties et tous les états
         $etats = $this->etatRepository->findAll();
 
         // On parcourt le tableau d'états et on récupère ceux qui nous intéressent
