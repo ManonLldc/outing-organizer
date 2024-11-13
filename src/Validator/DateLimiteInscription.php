@@ -16,7 +16,7 @@ class DateLimiteInscription extends Constraint
 
     public function validatedBy(): string
     {
-        return DateLimiteInscriptionValidator::class; // Le validateur associé
+        return  DateLimiteInscriptionValidator::class; // Le validateur associé
     }
 }
 

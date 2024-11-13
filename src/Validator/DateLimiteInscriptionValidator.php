@@ -11,6 +11,7 @@ class DateLimiteInscriptionValidator extends ConstraintValidator
 {
     public function validate(mixed $value, Constraint $constraint): void
     {
+        dump('validateur appelé');
         // Vérifiez que la contrainte est bien de type DateLimiteInscription
         if (!$constraint instanceof DateLimiteInscription) {
             throw new UnexpectedTypeException($constraint, DateLimiteInscription::class);
