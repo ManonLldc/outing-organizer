@@ -14,6 +14,7 @@ use Doctrine\Persistence\ManagerRegistry;
 /**
  * @extends ServiceEntityRepository<Sortie>
  */
+
 class SortieRepository extends ServiceEntityRepository
 {
 
@@ -27,7 +28,7 @@ class SortieRepository extends ServiceEntityRepository
     public function rechercherParUtilisateur(Participant $user): array
     {
         $queryBuilder = $this->createQueryBuilder('sortie')
-            ->join('sortie.participants', 'participants')
+            ->leftJoin('sortie.participants', 'participants')
             ->where('participants = :user')
             ->setParameter('user', $user)
             ->orderBy('sortie.dateHeureDebut', 'DESC');
@@ -43,9 +44,16 @@ class SortieRepository extends ServiceEntityRepository
         {
             $queryBuilder = $this->createQueryBuilder('sortie')
                 ->innerJoin('sortie.campus','campus')
-                ->join('sortie.etat','etat')
-                ->join('sortie.participants','participants');
+                ->leftJoin('sortie.etat','etat')
+                ->leftJoin('sortie.participants','participants')
+                ->leftJoin('sortie.organisateur','organisateur')
+                ->addSelect('campus','etat','participants','organisateur');
 
+            if ($value->getPassees()){
+                $queryBuilder
+                    ->andWhere('etat.libelle LIKE :etat')
+                    ->setParameter('etat', "Passée");
+            }
 
             if ($value->getCampus()){
                 $queryBuilder
@@ -70,23 +78,19 @@ class SortieRepository extends ServiceEntityRepository
             if($value->getOrganisateur()){
                  $queryBuilder
                     ->andWhere('sortie.organisateur = :organisateur')
-                    ->setParameter('organisateur', $user->getId());
+                    ->setParameter('organisateur', $user);
             }
             if($value->getInscrit()){
                 $queryBuilder
-                    ->andWhere(':inscrit MEMBER OF sortie.participants')
-                    ->setParameter('inscrit', $user->getId());
+                    ->andWhere(':inscrit MEMBER OF participants')
+                    ->setParameter('inscrit', $user);
             }
             if($value->getNonInscrit()){
                 $queryBuilder
-                    ->andWhere(':inscrit NOT MEMBER OF sortie.participants')
-                    ->setParameter('inscrit', $user->getId());
+                    ->andWhere(':inscrit NOT MEMBER OF participants')
+                    ->setParameter('inscrit', $user);
             }
-            if ($value->getPassees()){
-                $queryBuilder
-                    ->andWhere('etat.libelle LIKE :etat')
-                    ->setParameter('etat', "Passée");
-            }
+
 
             $queryBuilder->orderBy('sortie.dateHeureDebut', 'DESC');
             $query = $queryBuilder->getQuery();
