@@ -29,6 +29,14 @@ header {
 .titre-formulaire-recherche{
     margin-top: 2vw;
 }
+#annulation_sortie{
+    margin-left: 30vw;
+    width: 40vw;
+}
+#btn-annulation{
+    margin-left: 45vw;
+}
+
 
 
 

@@ -166,7 +166,6 @@ class SortieController extends AbstractController
 
     }
 
-//  Controller pour la suppression des sorties en cours
     #[Route('/sortie/{id}/supprimer', name: 'app_sortie_supprimer', requirements: ['id' => '\d+'], methods: ['GET','POST'])]
     public function supprimerSortie(Sortie $sortie, EtatRepository $etat ,EntityManagerInterface $entityManager,Request $request): Response
     {

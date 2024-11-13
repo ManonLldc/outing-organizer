@@ -28,10 +28,14 @@ class SortieRepository extends ServiceEntityRepository
     public function rechercherParUtilisateur(Participant $user): array
     {
         $queryBuilder = $this->createQueryBuilder('sortie')
-            ->leftJoin('sortie.participants', 'participants')
+            ->innerJoin('sortie.campus','campus')
+            ->leftJoin('sortie.etat','etat')
+            ->leftJoin('sortie.participants','participants')
+            ->leftJoin('sortie.organisateur','organisateur')
             ->where('participants = :user')
             ->setParameter('user', $user)
-            ->orderBy('sortie.dateHeureDebut', 'DESC');
+            ->orderBy('sortie.dateHeureDebut', 'DESC')
+            ->addSelect('campus','etat','participants','organisateur');
 
         $query = $queryBuilder->getQuery();
         return $query->execute();

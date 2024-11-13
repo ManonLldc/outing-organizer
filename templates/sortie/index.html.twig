@@ -8,18 +8,15 @@
 
 
     {{ form_start(rechercheForm) }}
-    <div class="input-recherche-sortie">
     {{ form_widget(rechercheForm) }}
 
         <button class="btn btn-primary" type="submit">Rechercher</button>
-    </div>
     {{ form_end(rechercheForm) }}
 
     {% if sorties is defined %}
         <div class="boxSorties">
         {% for sortie in sorties %}
             <div class="sortie">
-
                 <div class="card">
                     <div class="card-header">
                         <p>{{ sortie.nom | upper }}</p>
