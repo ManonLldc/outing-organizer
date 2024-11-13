@@ -5,11 +5,19 @@
 {% endblock %}
 
 {% block body %}
-    <h1 class="text-center">Créer une sortie</h1>
+
+    {# On change le nom de la page en fonction du fait que la sortie est déjà un nom ou pas
+    (c'est le seul paramètre obligatoire pour la sauvegarder #}
+
+    {% if sortieForm.nom is null %}
+        <h1 class="text-center mt-4 mb-5">Modifier une sortie</h1>
+    {%  else %}
+        <h1 class="text-center mt-4 mb-5">Créer une sortie</h1>
+    {% endif %}
+
     <div>
         {#    Début de la balise form #}
         {{ form_start(sortieForm) }}
-
 
         <div class="container">
             <div class="row">
@@ -39,10 +47,11 @@
                 </div>
             </div>
 
-            <div class="d-flex justify-content-end mt-4">
+            <div class="d-flex justify-content-between mt-4">
+                {{ form_widget(sortieForm.boutonReinitialiser, {'attr': {'class': 'btn btn-secondary ms-2'}}) }}
+                    {{ form_widget(sortieForm.boutonSuppression, {'attr': {'class': 'btn btn-warning ms-2'}}) }}
                 {{ form_widget(sortieForm.boutonEnregistrer, {'attr': {'class': 'btn btn-primary me-2'}}) }}
                 {{ form_widget(sortieForm.boutonPublier, {'attr': {'class': 'btn btn-success me-2'}}) }}
-                {{ form_widget(sortieForm.boutonReinitialiser, {'attr': {'class': 'btn btn-secondary'}}) }}
             </div>
 
         </div>
