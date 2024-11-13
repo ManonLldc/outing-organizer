@@ -63,6 +63,10 @@ class SortieVoter extends Voter
                     return false; // Date limite dépassée
                 }
 
+                if ($sortie->getEtat()->getLibelle() === 'Annulée') {
+                    return false;// Si l'état de la sortie est annulée
+                }
+
                 return true;
 
             case self::DESINSCRIPTION:

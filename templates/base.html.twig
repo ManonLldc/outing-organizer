@@ -34,15 +34,12 @@
 
                 {# Partie gauche de la navbar #}
                 <ul class="navbar-nav me-auto mb-2 mb-lg-0">
-                    <li class="nav-item">
-                        <a class="nav-link" href="{{ path('app_sorties') }}">Liste des sorties</a>
-                    </li>
 
 
                     {# Teste si un utilisateur est connecté #}
                     {% if app.user %}
                         <li class="nav-item">
-                            <a class="nav-link" href="{{ path('app_sortie_creer') }}">Créer sortie</a>
+                            <a class="nav-link" href="{{ path('app_sortie_modifier') }}">Créer sortie</a>
                         </li>
                         <li class="nav-item">
                             <a class="nav-link" href="{{ path('mes-sorties') }}">Mes prochaines sorties</a>
@@ -56,7 +53,7 @@
                     {% if app.user %}
                         {# Idées de lien de navbar pour plus tard #}
                         <li class="nav-item">
-                            <a class="nav-link" href="{{ path('participant_modifier') }}">Modifier mon profil</a>
+                            <a class="nav-link" href="{{ path('participant_détails', {'id':app.user.id}) }}">Mon profil</a>
                         </li>
 
                         <li class="nav-item">

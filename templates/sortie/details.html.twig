@@ -16,10 +16,13 @@
             <p><strong>Durée :</strong> {{ sortie.duree }} minutes</p>
             <p><strong>Description et infos :</strong> {{ sortie.infosSortie }}</p>
             <p><strong>Campus :</strong> {{ sortie.campus.nom }}</p>
-            <p><strong>Lieu :</strong> {{ sortie.lieu.nom }}</p>
-            <p><strong>Rue :</strong> {{ sortie.lieu.rue }}</p>
-            <p><strong>Latitude :</strong> {{ sortie.lieu.latitude }}</p>
-            <p><strong>Longitude :</strong> {{ sortie.lieu.longitude }}</p>
+
+            {% if sortie.lieu %}
+                <p><strong>Lieu :</strong> {{ sortie.lieu.nom }}</p>
+                <p><strong>Rue :</strong> {{ sortie.lieu.rue }}</p>
+                <p><strong>Latitude :</strong> {{ sortie.lieu.latitude }}</p>
+                <p><strong>Longitude :</strong> {{ sortie.lieu.longitude }}</p>
+            {% endif %}
             <p><strong>Organisateur :</strong> {{ sortie.organisateur.nom }}</p>
         </div>
 
@@ -64,7 +67,7 @@
 
             {% if is_granted('DESINSCRIPTION', sortie) %}
                 <a href="{{ path('app_sortie_desinscription', {'id':sortie.id}) }}"
-                   class="btn btn-secondary"
+                   class="btn btn-secondary mt-2 mb-2"
                    title="Désinscription">Se désinscrire</a>
             {% endif %}
         </div>

@@ -15,6 +15,7 @@ use App\Service\SortieService;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\Form\Extension\Core\Type\SubmitType;
+use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
@@ -52,40 +53,99 @@ class SortieController extends AbstractController
             ]);
     }
 
-    #[Route('/sortie/creer', name: 'app_sortie_creer', methods: ['GET', 'POST'])]
-    public function creerSortie(Request $request, EntityManagerInterface $em, EtatRepository $etatRepository): Response
+    /**
+     * Route pour création ou modification d'une sortie
+     * @param int|null $id
+     * @param Request $request
+     * @param EntityManagerInterface $em
+     * @param SortieRepository $sortieRepository
+     * @param EtatRepository $etatRepository
+     * @return Response|RedirectResponse
+     */
+    #[Route('/sortie/modifier/{id<\d+>?}', name: 'app_sortie_modifier', methods: ['GET', 'POST'])]
+    public function creerModifierSortie(?int $id, Request $request, EntityManagerInterface $em, SortieRepository $sortieRepository, EtatRepository $etatRepository): Response|RedirectResponse
     {
-        $sortie = new Sortie();
+        // Si on ne passe pas d'id, on crée une nouvelle sortie
+        if (!$id) {
 
-        // Ajout des valeurs par défaut
-        $sortie->setOrganisateur($this->getUser());
-        $sortie->setCampus($this->getUser()->getCampus());
+            $sortie = new Sortie();
 
-        $etatParDefaut = $etatRepository->find(1);
-        if ($etatParDefaut) {
-            $sortie->setEtat($etatParDefaut);
-        }
-        $sortieForm = $this->createForm(SortieType::class, $sortie);
-        $sortieForm->handleRequest($request);
+            // Ajout des valeurs par défaut
+            $sortie->setOrganisateur($this->getUser());
+            $sortie->setCampus($this->getUser()->getCampus());
+            $sortie->addParticipant($this->getUser());
 
-        if ($sortieForm->isSubmitted() && $sortieForm->isValid()) {
+            // Création du formulaire vide
+            $sortieForm = $this->createForm(SortieType::class, $sortie)
+                // Astuce crado pour que le bouton ne soit pas affiché (problèmes d'affichage si géré dans Twig)
+                ->add('boutonSuppression', SubmitType::class, [
+                    'label' => 'Supprimer le brouillon',
+                    // On ajoute des attributs HTML
+                    'attr' => [
+                        'hidden' => true,
+                        'class' => 'btn-warning',
+                        'onclick' => 'return confirm("Voulez-vous supprimer ce brouillon ?")',
+                    ],
+                ]);
 
-            if ($sortieForm->get('boutonEnregistrer')->isClicked()) {
-                $sortie->setEtat($etatRepository->findOneBy(['libelle' => 'En création']));
+        // Sinon, on cherche à modifier la sortie
+        } else {
 
-            } elseif ($sortieForm->get('boutonPublier')->isClicked()) {
-                $sortie->setEtat($etatRepository->findOneBy(['libelle' => 'Ouvert']));
+            $sortie = $sortieRepository->find($id);
 
+            // Si ça ne correspond pas aux contraintes du Voter, on redirige vers la page d'accueil
+            if ((!$this->isGranted(SortieVoter::MODIFIER, $sortie))) {
+
+                return $this->redirectToRoute('app_sorties');
             }
 
-            $em->persist($sortie);
-            $em->flush();
-            $this->addFlash('success', 'La sortie a été créée !');
-            return $this->redirectToRoute('app_sorties');
-
+            // Si les contraintes sont respectées, on rend le formulaire pré-rempli avec le bouton de suppression
+            $sortieForm = $this->createForm(SortieType::class, $sortie)
+                ->add('boutonSuppression', SubmitType::class, [
+                    'label' => 'Supprimer le brouillon',
+                    'attr' => [
+                        'class' => 'btn-warning',
+                        'onclick' => 'return confirm("Voulez-vous supprimer ce brouillon ?")',
+                    ],
+                ]);
         }
 
-        return $this->render('sortie/creer.html.twig', [
+        $sortieForm->handleRequest($request);
+
+        // Si le formulaire est soumis et a passé la validation
+        if ($sortieForm->isSubmitted() && $sortieForm->isValid()) {
+
+            // Si le bouton "Supprimer" a été cliqué, on supprime la sortie en BDD
+            if ($sortieForm->get('boutonSuppression')->isClicked()) {
+
+                $em->remove($sortie);
+
+                $this->addFlash('warning', 'Le brouillon a été supprimé !');
+
+            } else {
+
+                // Si le bouton "Enregistrer" a été cliqué, on ajoute l'état "En création" et on garde les modifications
+                if ($sortieForm->get('boutonEnregistrer')->isClicked()) {
+                    $sortie->setEtat($etatRepository->findOneBy(['libelle' => 'En création']));
+
+                    $this->addFlash('success', 'Le brouillon a été enregistré !');
+
+                    // Si le bouton "Publier" a été cliqué, on ajoute l'état "Ouvert" et on garde les modifications
+                } elseif ($sortieForm->get('boutonPublier')->isClicked()) {
+                    $sortie->setEtat($etatRepository->findOneBy(['libelle' => 'Ouvert']));
+
+                    $this->addFlash('success', 'La sortie a été publiée !');
+
+                }
+
+                $em->persist($sortie);
+            }
+
+            $em->flush();
+            return $this->redirectToRoute('app_sorties');
+        }
+
+        return $this->render('sortie/creer-modifier.html.twig', [
             'sortieForm' => $sortieForm,
         ]);
     }
@@ -105,85 +165,6 @@ class SortieController extends AbstractController
 
 
     }
-
-    /**
-     * Route qui permet de modifier / supprimer un brouillon en cours de création
-     *
-     * @param int $id
-     * @param EntityManagerInterface $em
-     * @param SortieRepository $sortieRepository
-     * @param EtatRepository $etatRepository
-     * @param Request $requeteHTTP
-     * @return Response
-     */
-    #[Route('sortie/modifier/{id}', name: 'app_sortie_modifier', requirements: ['id' => '\d+'], methods: ['GET', 'POST'])]
-    public function modifierSortie(int $id, EntityManagerInterface $em, SortieRepository $sortieRepository, EtatRepository $etatRepository, Request $requeteHTTP): Response
-    {
-        // Si l'id est positif, on recherche la sortie en BDD
-        if ($id > 0) {
-            $sortie = $sortieRepository->find($id);
-
-            //si correspond aux contraintes du voter
-            if (($this->isGranted(SortieVoter::MODIFIER, $sortie))) {
-
-                // On génère le formulaire pré-rempli avec les données de la sortie et on y ajoute un bouton de suppression
-                $formSortie = $this->createForm(SortieType::class, $sortie)
-                    ->add('boutonSuppression', SubmitType::class, [
-                        'label' => 'Supprimer le brouillon',
-                        // On ajoute des attributs HTML
-                        'attr' => [
-                            'class' => 'btn-warning',
-                            'onclick' => 'confirm("Voulez-vous supprimer ce brouillon ?")',
-                        ],
-                    ]);
-
-                // On récupère les infos de la requête et on mappe dans '$sortie'
-                $formSortie->handleRequest($requeteHTTP);
-
-                // Si le formulaire est soumis et a passé la validation
-                if ($formSortie->isSubmitted() && $formSortie->isValid()) {
-
-                    // Si le bouton "Supprimer" a été cliqué, on supprime la sortie en BDD
-                    if ($formSortie->get('boutonSuppression')->isClicked()) {
-
-                        $em->remove($sortie);
-
-                        $this->addFlash('warning', 'La sortie a été annulée !');
-
-                    } else {
-
-                        // Si le bouton "Enregistrer" a été cliqué, on ajoute l'état "En création" et on garde les modifications
-                        if ($formSortie->get('boutonEnregistrer')->isClicked()) {
-                            $sortie->setEtat($etatRepository->findOneBy(['libelle' => 'En création']));
-
-                            $this->addFlash('success', 'La sortie a été mise à jour !');
-
-                            // Si le bouton "Publier" a été cliqué, on ajoute l'état "Ouvert" et on garde les modifications
-                        } elseif ($formSortie->get('boutonPublier')->isClicked()) {
-                            $sortie->setEtat($etatRepository->findOneBy(['libelle' => 'Ouvert']));
-
-                            $this->addFlash('success', 'La sortie a été publiée !');
-
-                        }
-
-                        $em->persist($sortie);
-                    }
-
-                    $em->flush();
-                    return $this->redirectToRoute('app_sorties');
-                }
-
-                // Si le formulaire n'a pas été soumis, ou qu'il y a des erreurs, on retourne le formulaire à la vue
-                return $this->render('sortie/modifier.html.twig', [
-                    'formSortie' => $formSortie,
-                ]);
-            }
-        }
-
-        // Si la sortie n'a pas pu être trouvée ou si la modification n'est pas autorisée, on redirige vers la page de détails
-        return $this->redirectToRoute('app_sorties');
-    }
-
 
 //  Controller pour la suppression des sorties en cours
     #[Route('/sortie/{id}/supprimer', name: 'app_sortie_supprimer', requirements: ['id' => '\d+'], methods: ['GET','POST'])]

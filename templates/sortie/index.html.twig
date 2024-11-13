@@ -29,6 +29,7 @@
                         <p>Nombre de participants : {{ sortie.participants |length }}/{{ sortie.nbInscriptionMax}}</p>
                         <p>Date : {{ sortie.dateHeureDebut |  date('d-m-Y') }}</p>
                         <p>Campus : {{ sortie.campus.nom }}</p>
+                        <p>Organisateur :  <a href="{{ path('participant_détails', {'id':sortie.organisateur.id}) }}">{{ sortie.organisateur.nom }}</a></p>
                         <a class="btn btn-secondary" href="{{ path('app_sortie_detail', {'id':sortie.id}) }}">Afficher</a>
                         {% if is_granted('INSCRIPTION', sortie) %}
                         <a class="btn btn-success" href="{{ path('app_sortie_inscription', {'id':sortie.id}) }}">S'inscrire</a>
