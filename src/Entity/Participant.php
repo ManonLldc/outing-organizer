@@ -51,9 +51,9 @@ class Participant implements UserInterface, PasswordAuthenticatedUserInterface
     #[Assert\Length(min: 2,max: 255, minMessage: 'Le prénom doit contenir au moins 2 caractères', maxMessage: 'Le prénom ne doit pas contenir plus de 255 caractères')]
     private ?string $prenom = null;
 
-    #[ORM\Column(length: 10, nullable: true)]
+    #[ORM\Column(length: 17, nullable: true)]
     #[Assert\NotBlank]
-    #[Assert\Length(exactly: 10, exactMessage: 'Veuillez saisir un numéro de téléphone à 10 chiffres')]
+    #[Assert\Length(max: 17, maxMessage: 'Veuillez saisir un numéro de téléphone à 17 chiffres max')]
     #[Assert\Regex(pattern: '/^(0|(\+[0-9]{2}[. -]?))[1-9]([. -]?[0-9][0-9]){4}$/', message: 'Veuillez saisir un numéro de téléphone valide')]
     private ?string $telephone = null;
 
