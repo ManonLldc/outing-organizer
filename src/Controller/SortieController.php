@@ -73,6 +73,7 @@ class SortieController extends AbstractController
             // Ajout des valeurs par défaut
             $sortie->setOrganisateur($this->getUser());
             $sortie->setCampus($this->getUser()->getCampus());
+            $sortie->addParticipant($this->getUser());
 
             // Création du formulaire vide
             $sortieForm = $this->createForm(SortieType::class, $sortie)
