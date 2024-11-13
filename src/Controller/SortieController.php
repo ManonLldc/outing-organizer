@@ -62,7 +62,7 @@ class SortieController extends AbstractController
      * @param EtatRepository $etatRepository
      * @return Response|RedirectResponse
      */
-    #[Route('/sortie/modifier/{id<\d+>?}', name: 'app_sortie_modifier', methods: ['GET', 'POST'])]
+    #[Route('/sortie/{id<\d+>?}', name: 'app_sortie_modifier', methods: ['GET', 'POST'])]
     public function creerModifierSortie(?int $id, Request $request, EntityManagerInterface $em, SortieRepository $sortieRepository, EtatRepository $etatRepository): Response|RedirectResponse
     {
         // Si on ne passe pas d'id, on crée une nouvelle sortie
@@ -150,7 +150,7 @@ class SortieController extends AbstractController
         ]);
     }
 
-    #[Route('/sortie/{id}', name: 'app_sortie_detail', requirements: ['id' => '\d+'], methods: ['GET'])]
+    #[Route('/sortie/{id}/details', name: 'app_sortie_detail', requirements: ['id' => '\d+'], methods: ['GET'])]
     public function detailSortie(int $id, SortieRepository $sortieRepository): Response
     {
         $sortie = $sortieRepository->find($id);
