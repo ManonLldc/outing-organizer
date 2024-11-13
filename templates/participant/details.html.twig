@@ -20,7 +20,7 @@
                                  style="max-width: 150px;">
                         {% endif %}
 
-                        <div class="text-start mt-4">
+                        <div class="text-center mt-4">
                             <p><strong>Prénom :</strong> {{ participant.prenom }}</p>
                             <p><strong>Nom :</strong> {{ participant.nom }}</p>
                             <p><strong>Téléphone :</strong> {{ participant.telephone }}</p>
@@ -28,7 +28,7 @@
                             <p><strong>Campus :</strong> {{ participant.campus.nom }}</p>
                         </div>
 
-                        <div class="d-flex justify-content-between mt-4">
+                        <div class="d-flex justify-content-around mt-4">
                             <a href="{{ path('app_sorties') }}" class="btn btn-secondary">Retour</a>
 
                             {% if app.user and app.user.id == participant.id %}

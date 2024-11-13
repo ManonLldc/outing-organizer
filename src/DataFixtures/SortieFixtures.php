@@ -24,7 +24,7 @@ class SortieFixtures extends Fixture implements DependentFixtureInterface
         for ($i = 1; $i <= 50; $i++) {
 
             $sortie = new Sortie();
-            $sortie->setNom($faker->name);
+            $sortie->setNom($faker->realText(50));
 
             // Test pour cas d'une activité "En cours" et "En création"
             if ($i === 1 ) {
