@@ -142,14 +142,17 @@ class SortieServiceBouchonTest extends KernelTestCase
         $e3->setLibelle('En création');
 
         $p1 = new Participant();
+        $p11 = new Participant();
 
         $s5 = new Sortie();
         $s5->setNom("TestEnCréaVersOuvert")
             ->setDateHeureDebut(new \DateTimeImmutable('+ 2 months'))
             ->setDateLimiteInscription(new \DateTimeImmutable('+ 1 month'))
             ->setDuree(60)
-            ->setNbInscriptionMax(2)
+            ->setNbInscriptionMax(3)
+            ->setOrganisateur($p1)
             ->addParticipant($p1)
+            ->addParticipant($p11)
             ->setEtat($e3);
 
         $sortieServiceBouchon->testMettreAJourEtatSortie($s5);

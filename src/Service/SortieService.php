@@ -110,8 +110,8 @@ class SortieService
                             $this->em->persist($sortie);
                         }
 
-                        // S'il y a des participants inscrits, l'état ne peut pas être 'En création' → passage à 'Ouvert'
-                        if ($sortie->getParticipants()->count() > 0
+                        // S'il y a plus d'un participant inscrit, l'état ne peut pas être 'En création' → passage à 'Ouvert'
+                        if ($sortie->getParticipants()->count() > 1
                             && $sortie->getEtat()->getLibelle() === 'En création') {
 
                             $sortie->setEtat($etatOuvert);
