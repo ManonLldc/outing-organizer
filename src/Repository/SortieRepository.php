@@ -44,9 +44,9 @@ class SortieRepository extends ServiceEntityRepository
         {
             $queryBuilder = $this->createQueryBuilder('sortie')
                 ->innerJoin('sortie.campus','campus')
-                ->leftJoin('sortie.etat','etat')
-                ->leftJoin('sortie.participants','participants')
-                ->leftJoin('sortie.organisateur','organisateur')
+                ->innerJoin('sortie.etat','etat')
+                ->innerJoin('sortie.participants','participants')
+                ->innerJoin('sortie.organisateur','organisateur')
                 ->addSelect('campus','etat','participants','organisateur');
 
             if ($value->getPassees()){
@@ -82,12 +82,12 @@ class SortieRepository extends ServiceEntityRepository
             }
             if($value->getInscrit()){
                 $queryBuilder
-                    ->andWhere(':inscrit MEMBER OF participants')
+                    ->andWhere(':inscrit MEMBER OF sortie.participants')
                     ->setParameter('inscrit', $user);
             }
             if($value->getNonInscrit()){
                 $queryBuilder
-                    ->andWhere(':inscrit NOT MEMBER OF participants')
+                    ->andWhere(':inscrit NOT MEMBER OF sortie.participants')
                     ->setParameter('inscrit', $user);
             }
 

@@ -1,7 +1,7 @@
 {% extends 'base.html.twig' %}
 {% block body %}
 
-    {% if sorties is defined %}
+    {% if sorties is not null %}
         <h2 class="text-center">Mes prochaines sorties :</h2>
         <div class="boxSorties">
             {% for sortie in sorties %}
