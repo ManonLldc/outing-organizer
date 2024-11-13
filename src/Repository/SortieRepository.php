@@ -51,18 +51,20 @@ class SortieRepository extends ServiceEntityRepository
                 ->leftJoin('sortie.etat','etat')
                 ->leftJoin('sortie.participants','participants')
                 ->leftJoin('sortie.organisateur','organisateur')
-                ->addSelect('campus','etat','participants','organisateur');
+                ->addSelect('campus','etat','participants','organisateur')
+                ->andWhere('etat.libelle != :historisee')
+                ->setParameter('historisee', "Historisée");
 
             if ($value->getPassees()){
                 $queryBuilder
                     ->andWhere('etat.libelle LIKE :etat')
                     ->setParameter('etat', "Passée");
             }
-
             if ($value->getCampus()){
                 $queryBuilder
                     ->andWhere('campus = :campus')
                     ->setParameter('campus', $value->getCampus());
+
             }
             if ($value->getNom()) {
                 $queryBuilder

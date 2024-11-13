@@ -18,6 +18,7 @@ class SortieVoter extends Voter
     public const DESINSCRIPTION = "DESINSCRIPTION";
     public const MODIFIER = "MODIFIER";
     public const ANNULER = "ANNULER";
+    public const HISTORISEE = "HISTORISEE";
 
     private $authorizationChecker;
 
@@ -29,7 +30,7 @@ class SortieVoter extends Voter
     protected function supports(string $attribute, mixed $subject): bool
     {
         //ce voter ne s'applique que pour l'inscription, la désinscription, la modification, sur l'entité sortie.
-        return in_array($attribute, [self::INSCRIPTION, self::DESINSCRIPTION, self::MODIFIER,self::ANNULER]) && $subject instanceof Sortie;
+        return in_array($attribute, [self::INSCRIPTION, self::DESINSCRIPTION, self::MODIFIER,self::ANNULER, self::HISTORISEE]) && $subject instanceof Sortie;
     }
 
     protected function voteOnAttribute(string $attribute, mixed $subject, TokenInterface $token): bool
@@ -103,8 +104,15 @@ class SortieVoter extends Voter
                 if (new \DateTime() > $sortie->getDateHeureDebut()) {
                     return false; // Date de debut d'activité commencée
                 }
-
                 return true;
+
+            case self::HISTORISEE:
+                if($sortie->getEtat()->getLibelle() === 'Historisée'){
+                    return false;
+                }
+                return true;
+
+
         }
 
         return false;
