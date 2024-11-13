@@ -82,12 +82,12 @@ class SortieRepository extends ServiceEntityRepository
             }
             if($value->getInscrit()){
                 $queryBuilder
-                    ->andWhere(':inscrit MEMBER OF participants')
+                    ->andWhere(':inscrit MEMBER OF sortie.participants')
                     ->setParameter('inscrit', $user);
             }
             if($value->getNonInscrit()){
                 $queryBuilder
-                    ->andWhere(':inscrit NOT MEMBER OF participants')
+                    ->andWhere(':inscrit NOT MEMBER OF sortie.participants')
                     ->setParameter('inscrit', $user);
             }
 
