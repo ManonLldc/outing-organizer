@@ -39,7 +39,7 @@
                 {% for participant in sortie.participants %}
                     <tr>
                         <td>{{ participant.pseudo }}</td>
-                        <td>{{ participant.nom }}</td>
+                        <td><a href="{{ path('participant_détails', {'id':participant.id}) }}">{{ participant.nom }}</a></td>
                     </tr>
                 {% endfor %}
                 </tbody>
@@ -49,7 +49,7 @@
         <div class="d-flex justify-content-end gap-2">
             {% if is_granted('INSCRIPTION', sortie) %}
                 <a href="{{ path('app_sortie_inscription', {'id':sortie.id}) }}"
-                   class="btn btn-secondary"
+                   class="btn btn-secondary mt-2 mb-2"
                    title="Inscription">S'inscrire</a>
             {% endif %}
 

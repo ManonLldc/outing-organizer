@@ -35,7 +35,7 @@ class SortieController extends AbstractController
     #[Route('/', name: 'app_sorties', methods: ['GET','POST'])]
     public function index(Request $request, SortieRepository $sortieRepository, UserInterface $user): Response
     {
-//        $this->sortieService->mettreAJourEtatSorties();
+        $this->sortieService->mettreAJourEtatSorties();
 
         $sortiesRechercher = new SortieRechercher();
         $sortiesRechercher->setCampus($user->getCampus());
@@ -44,7 +44,7 @@ class SortieController extends AbstractController
         $rechercheSortieForm = $this->createForm(RechercheSortiesType::class, $sortiesRechercher);
         $rechercheSortieForm->handleRequest($request);
 
-        $sorties = $sortieRepository->rechercherSortieParFiltre($sortiesRechercher, $user);
+        $sorties = $sortieRepository->rechercherSortieParFiltre($sortiesRechercher, $this->getUser());
 
             return $this->render('sortie/index.html.twig', [
                 'rechercheForm' => $rechercheSortieForm,
@@ -62,7 +62,7 @@ class SortieController extends AbstractController
      * @param EtatRepository $etatRepository
      * @return Response|RedirectResponse
      */
-    #[Route('/sortie/modifier/{id<\d+>?}', name: 'app_sortie_modifier', methods: ['GET', 'POST'])]
+    #[Route('/sortie/{id<\d+>?}', name: 'app_sortie_modifier', methods: ['GET', 'POST'])]
     public function creerModifierSortie(?int $id, Request $request, EntityManagerInterface $em, SortieRepository $sortieRepository, EtatRepository $etatRepository): Response|RedirectResponse
     {
         // Si on ne passe pas d'id, on crée une nouvelle sortie
@@ -150,10 +150,9 @@ class SortieController extends AbstractController
         ]);
     }
 
-    #[Route('/sortie/{id}', name: 'app_sortie_detail', requirements: ['id' => '\d+'], methods: ['GET'])]
+    #[Route('/sortie/{id}/details', name: 'app_sortie_detail', requirements: ['id' => '\d+'], methods: ['GET'])]
     public function detailSortie(int $id, SortieRepository $sortieRepository): Response
     {
-
         $sortie = $sortieRepository->find($id);
         if (!($this->isGranted(SortieVoter::HISTORISEE, $sortie))) {
 
@@ -171,6 +170,7 @@ class SortieController extends AbstractController
 
     }
 
+//  Controller pour la suppression des sorties en cours
     #[Route('/sortie/{id}/supprimer', name: 'app_sortie_supprimer', requirements: ['id' => '\d+'], methods: ['GET','POST'])]
     public function supprimerSortie(Sortie $sortie, EtatRepository $etat ,EntityManagerInterface $entityManager,Request $request): Response
     {
