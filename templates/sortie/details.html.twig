@@ -39,7 +39,7 @@
                 {% for participant in sortie.participants %}
                     <tr>
                         <td>{{ participant.pseudo }}</td>
-                        <td>{{ participant.nom }}</td>
+                        <td><a href="{{ path('participant_détails', {'id':participant.id}) }}">{{ participant.nom }}</a></td>
                     </tr>
                 {% endfor %}
                 </tbody>
