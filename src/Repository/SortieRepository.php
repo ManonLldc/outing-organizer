@@ -44,9 +44,9 @@ class SortieRepository extends ServiceEntityRepository
         {
             $queryBuilder = $this->createQueryBuilder('sortie')
                 ->innerJoin('sortie.campus','campus')
-                ->innerJoin('sortie.etat','etat')
-                ->innerJoin('sortie.participants','participants')
-                ->innerJoin('sortie.organisateur','organisateur')
+                ->leftJoin('sortie.etat','etat')
+                ->leftJoin('sortie.participants','participants')
+                ->leftJoin('sortie.organisateur','organisateur')
                 ->addSelect('campus','etat','participants','organisateur');
 
             if ($value->getPassees()){
