@@ -35,7 +35,7 @@ class SortieController extends AbstractController
     #[Route('/', name: 'app_sorties', methods: ['GET','POST'])]
     public function index(Request $request, SortieRepository $sortieRepository, UserInterface $user): Response
     {
-       $this->sortieService->mettreAJourEtatSorties();
+        $this->sortieService->mettreAJourEtatSorties();
 
         $sortiesRechercher = new SortieRechercher();
         $sortiesRechercher->setCampus($user->getCampus());
@@ -154,6 +154,10 @@ class SortieController extends AbstractController
     public function detailSortie(int $id, SortieRepository $sortieRepository): Response
     {
         $sortie = $sortieRepository->find($id);
+        if (!($this->isGranted(SortieVoter::HISTORISEE, $sortie))) {
+
+            return $this->redirectToRoute('app_sorties');
+        }
 
         if (!$sortie) {
             throw $this->createNotFoundException('La sortie n\'existe pas');

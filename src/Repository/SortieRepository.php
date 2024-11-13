@@ -28,10 +28,14 @@ class SortieRepository extends ServiceEntityRepository
     public function rechercherParUtilisateur(Participant $user): array
     {
         $queryBuilder = $this->createQueryBuilder('sortie')
-            ->leftJoin('sortie.participants', 'participants')
+            ->innerJoin('sortie.campus','campus')
+            ->leftJoin('sortie.etat','etat')
+            ->leftJoin('sortie.participants','participants')
+            ->leftJoin('sortie.organisateur','organisateur')
             ->where('participants = :user')
             ->setParameter('user', $user)
-            ->orderBy('sortie.dateHeureDebut', 'DESC');
+            ->orderBy('sortie.dateHeureDebut', 'DESC')
+            ->addSelect('campus','etat','participants','organisateur');
 
         $query = $queryBuilder->getQuery();
         return $query->execute();
@@ -47,18 +51,20 @@ class SortieRepository extends ServiceEntityRepository
                 ->leftJoin('sortie.etat','etat')
                 ->leftJoin('sortie.participants','participants')
                 ->leftJoin('sortie.organisateur','organisateur')
-                ->addSelect('campus','etat','participants','organisateur');
+                ->addSelect('campus','etat','participants','organisateur')
+                ->andWhere('etat.libelle != :historisee')
+                ->setParameter('historisee', "Historisée");
 
             if ($value->getPassees()){
                 $queryBuilder
                     ->andWhere('etat.libelle LIKE :etat')
                     ->setParameter('etat', "Passée");
             }
-
             if ($value->getCampus()){
                 $queryBuilder
                     ->andWhere('campus = :campus')
                     ->setParameter('campus', $value->getCampus());
+
             }
             if ($value->getNom()) {
                 $queryBuilder

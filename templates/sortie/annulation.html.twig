@@ -1,13 +1,14 @@
 {% extends 'base.html.twig'%}
 {% block title %}Annulation de la sortie {% endblock %}
 {% block body %}
+    <h1 class="text-center">Annulation</h1>
     {#    Début de la balise form #}
     {{ form_start(formAnnulationSortie) }}
 
     {#    Contenu du formulaire #}
     {{ form_widget(formAnnulationSortie) }}
 
-    <button class="btn btn-danger" type="submit">Annulation</button>
+    <button id="btn-annulation" class="btn btn-danger" type="submit">Annulation</button>
     {#    Fin de la balise form #}
     {{ form_end(formAnnulationSortie) }}
 
