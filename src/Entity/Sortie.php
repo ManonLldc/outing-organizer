@@ -21,7 +21,7 @@ use Symfony\Component\Validator\Constraints as Assert;
  */
 
 #[ORM\Entity(repositoryClass: SortieRepository::class)]
-#[DateLimiteInscription]
+#[DateLimiteInscription(groups: ['enregistrement', 'publication'])]
 class Sortie
 {
     #[ORM\Id]

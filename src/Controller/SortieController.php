@@ -35,7 +35,7 @@ class SortieController extends AbstractController
     #[Route('/', name: 'app_sorties', methods: ['GET','POST'])]
     public function index(Request $request, SortieRepository $sortieRepository, UserInterface $user): Response
     {
-        $this->sortieService->mettreAJourEtatSorties();
+       $this->sortieService->mettreAJourEtatSorties();
 
         $sortiesRechercher = new SortieRechercher();
         $sortiesRechercher->setCampus($user->getCampus());
