@@ -37,6 +37,73 @@ header {
     margin-left: 45vw;
 }
 
+.ckeckBox{
+    margin-left: 0;
+}
 
+/*///*/
+/* Réinitialiser les marges et paddings de tous les éléments */
+*,
+*::before,
+*::after {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box; /* Pour gérer les bordures et paddings de façon consistante */
+}
 
+/* Conteneur principal du formulaire */
+.form-container {
+    display: flex;
+    width: 100%; /* S'assurer que le formulaire occupe toute la largeur de l'écran */
+    max-width: 1200px; /* Ajuster si nécessaire */
+    margin: 0; /* Pas de marge externe */
+    padding: 10px; /* Padding interne pour aérer le formulaire */
+    /*background-color: #ffffff;*/
+    border-radius: 10px;
+    /*box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);*/
+    justify-content: space-between; /* Espacement égal entre la partie gauche et droite */
+}
 
+/* Première section : partie gauche du formulaire */
+.form-left {
+    flex: 1; /* Prend la moitié de l'écran */
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+/* Deuxième section : partie droite du formulaire */
+.form-right {
+    margin-left: 10px;
+    flex: 1; /* Prend l'autre moitié de l'écran */
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 15px;
+}
+
+/* Suppression de toute marge ou padding dans les éléments de formulaire */
+.form-group {
+    display: flex;
+
+}
+/* Style pour le conteneur du tableau avec défilement vertical */
+.table-container {
+    max-height: 300px;      /* Hauteur maximale */
+    overflow-y: auto;       /* Affichage de la barre de défilement verticale */
+    margin-bottom: 20px;    /* Espacement sous le tableau */
+}
+
+/* Ajustement de la taille du texte du tableau */
+.table {
+    font-size: 0.85rem;     /* Taille de police plus petite pour le tableau */
+}
+
+/* Style des boutons */
+.btn-group .btn {
+    margin-right: 5px;      /* Espacement entre les boutons */
+}
+
+.btn-sm {
+    padding: 5px 10px;      /* Taille réduite des boutons */
+}

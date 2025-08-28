@@ -32,6 +32,18 @@ class SortieController extends AbstractController
         $this->sortieService = $sortieService;
     }
 
+    /**
+     * Affiche la liste des sorties en fonction des filtres sélectionnés.
+     * Cette route accepte les méthodes GET et POST.
+     *
+     * @Route("/", name="app_sorties", methods={"GET","POST"})
+     *
+     * @param Request $request La requête HTTP contenant les filtres de recherche.
+     * @param SortieRepository $sortieRepository Le repository permettant de récupérer les sorties.
+     * @param UserInterface $user L'utilisateur actuellement connecté.
+     *
+     * @return Response La réponse contenant la vue des sorties filtrées.
+     */
     #[Route('/', name: 'app_sorties', methods: ['GET','POST'])]
     public function index(Request $request, SortieRepository $sortieRepository, UserInterface $user): Response
     {

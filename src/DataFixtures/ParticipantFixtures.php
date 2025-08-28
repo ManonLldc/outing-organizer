@@ -33,7 +33,7 @@ class ParticipantFixtures extends Fixture implements DependentFixtureInterface
             $participant->setNom($faker->lastName());
             $participant->setPrenom($faker->firstName());
             $participant->setTelephone($faker->phoneNumber());
-            $participant->setCampus($this->getReference('campus'.rand(1,4)));
+            $participant->setCampus($this->getReference('campus'.rand(1,4), Campus::class));
             $participant->setActif($faker->boolean());
             $this->addReference('participant'.$i, $participant);
             $manager->persist($participant);

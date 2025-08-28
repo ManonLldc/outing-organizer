@@ -41,9 +41,19 @@ class SortieRepository extends ServiceEntityRepository
         return $query->execute();
 
     }
-
-//https://symfony.com/doc/current/doctrine.html
-
+    /**
+     * Recherche des sorties en fonction des filtres spécifiés.
+     *
+     * Cette méthode construit une requête avec plusieurs critères de filtrage et retourne une liste de sorties
+     * correspondant aux paramètres fournis dans l'objet `SortieRechercher` et à l'utilisateur spécifié.
+     *
+     * @param SortieRechercher $value L'objet contenant les critères de recherche pour les sorties.
+     * @param Participant $user L'utilisateur actuellement connecté, utilisé pour filtrer les sorties en fonction de son inscription ou non.
+     *
+     * @return array Un tableau d'objets `Sortie` correspondant aux critères de recherche.
+     *
+     * @throws \Doctrine\ORM\Query\QueryException En cas d'erreur lors de l'exécution de la requête.
+     */
         public function rechercherSortieParFiltre(SortieRechercher $value, Participant $user): array
         {
             $queryBuilder = $this->createQueryBuilder('sortie')
@@ -64,7 +74,6 @@ class SortieRepository extends ServiceEntityRepository
                 $queryBuilder
                     ->andWhere('campus = :campus')
                     ->setParameter('campus', $value->getCampus());
-
             }
             if ($value->getNom()) {
                 $queryBuilder
@@ -96,12 +105,9 @@ class SortieRepository extends ServiceEntityRepository
                     ->andWhere(':inscrit NOT MEMBER OF sortie.participants')
                     ->setParameter('inscrit', $user);
             }
-
-
             $queryBuilder->orderBy('sortie.dateHeureDebut', 'DESC');
             $query = $queryBuilder->getQuery();
             return $query->execute();
-
         }
 
 }

@@ -22,7 +22,7 @@ class LieuFixtures extends Fixture implements DependentFixtureInterface
            $lieu->setLatitude($faker->latitude);
            $lieu->setLongitude($faker->longitude);
            $this->addReference('lieu'.$i, $lieu);
-           $lieu->setVille($this->getReference('ville'.rand(1,5)));
+           $lieu->setVille($this->getReference('ville'.rand(1,5), Ville::class));
            $manager->persist($lieu);
        }
 
